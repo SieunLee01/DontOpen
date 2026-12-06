@@ -73,6 +73,9 @@ namespace DontOpen
             if (hp <= 0) Die();
         }
 
+        /// <summary>즉시 처치 (디버그용). 등장 연출 중이어도 바로 죽는다.</summary>
+        public void ForceKill() { if (this != null && hp > 0) { hp = 0; Die(); } }
+
         protected virtual void Die()
         {
             Fx.Burst(transform.position, new Color(0.7f, 0.8f, 1f), 14, 0.3f, 5f);

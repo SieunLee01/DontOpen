@@ -160,6 +160,12 @@ namespace DontOpen
             return e;
         }
 
+        /// <summary>이 방의 귀신을 모두 처치 (디버그용). 보스가 있으면 보스 보상도 정상적으로 나온다.</summary>
+        public void KillAll()
+        {
+            foreach (var e in alive.ToArray()) if (e != null) e.ForceKill();
+        }
+
         public void OnEnemyDied(Enemy e)
         {
             alive.Remove(e);

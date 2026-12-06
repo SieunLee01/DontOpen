@@ -151,6 +151,21 @@ namespace DontOpen
             mapCells.Clear();
         }
 
+        Text debugText;
+
+        /// <summary>왼쪽 아래 디버그 안내 문구. null 이면 숨김.</summary>
+        public void SetDebugText(string text)
+        {
+            if (debugText == null)
+            {
+                debugText = Label("Debug", canvas, 22, TextAnchor.LowerLeft, new Vector2(0, 0), new Vector2(30, 30), new Vector2(700, 400));
+                debugText.color = new Color(0.6f, 1f, 0.7f);
+                Outline(debugText);
+            }
+            debugText.gameObject.SetActive(!string.IsNullOrEmpty(text));
+            debugText.text = text;
+        }
+
         public void Banner(string title, string desc)
         {
             bannerTitle.text = title;

@@ -14,6 +14,8 @@ namespace DontOpen
         public float moveSpeed = 5f, damage = 3.5f, fireDelay = 0.38f, shotSpeed = 9f, range = 6.5f, shotSize = 0.45f;
         public int multiShot = 1;
         public bool pierce, homing;
+        [Tooltip("테스트용 무적 (디버그 F2)")]
+        public bool invincible;
         public readonly List<ItemDef> items = new List<ItemDef>();
 
         Rigidbody2D rb;
@@ -96,7 +98,7 @@ namespace DontOpen
 
         public void TakeDamage(int amount)
         {
-            if (invuln > 0 || hp <= 0 || GameManager.I.State != GameState.Playing) return;
+            if (invincible || invuln > 0 || hp <= 0 || GameManager.I.State != GameState.Playing) return;
             hp -= amount;
             invuln = 1.0f;
             Fx.Shake(0.35f);

@@ -38,6 +38,9 @@ namespace DontOpen
             SetupMood();
             Hud = new GameObject("HUD").AddComponent<Hud>();
             Hud.transform.SetParent(transform);
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+            gameObject.AddComponent<DebugCheats>(); // 테스트용 치트 키 (정식 빌드에는 빠짐)
+#endif
         }
 
         void Start() => ShowTitle();
