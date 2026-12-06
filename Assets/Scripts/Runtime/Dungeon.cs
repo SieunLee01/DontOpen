@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
 
-namespace Gwaedam
+namespace DontOpen
 {
     /// <summary>
     /// Grid-based floor generator: grows rooms outward from the start cell, refusing cells that would

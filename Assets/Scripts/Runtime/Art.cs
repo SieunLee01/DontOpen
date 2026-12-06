@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 
-namespace Gwaedam
+namespace DontOpen
 {
     /// <summary>
     /// Procedural placeholder art in a "cartoon horror" style: flat fills, thick dark outlines,

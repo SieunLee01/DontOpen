@@ -4,7 +4,7 @@ using UnityEngine.InputSystem;
 using UnityEngine.Rendering;
 using UnityEngine.Rendering.Universal;
 
-namespace Gwaedam
+namespace DontOpen
 {
     public enum GameState { Title, Playing, Paused, Dead, Won }
 
@@ -208,7 +208,7 @@ namespace Gwaedam
         void ShowTitle()
         {
             State = GameState.Title;
-            Hud.ShowPanel("괴담 : 귀신 쫓는 아이", "흉가에 숨어든 귀신들을 부적으로 물리쳐라\n\nENTER 또는 SPACE 로 시작", true);
+            Hud.ShowPanel("열지 마!", "D O   N O T   O P E N\n\n흉가에 숨어든 귀신들을 부적으로 물리쳐라\n\nENTER 또는 SPACE 로 시작", true);
         }
 
         /// <summary>Auto-bootstrap: pressing Play in any scene without a GameManager still runs the game.</summary>

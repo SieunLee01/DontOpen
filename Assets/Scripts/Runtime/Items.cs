@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 
-namespace Gwaedam
+namespace DontOpen
 {
     /// <summary>Passive items rooted in Korean folk protections against ghosts.</summary>
     public class ItemDef

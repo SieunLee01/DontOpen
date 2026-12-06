@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
 
-namespace Gwaedam
+namespace DontOpen
 {
     /// <summary>uGUI HUD built in code: soul-flame health, stats, minimap, item banner, boss bar, menus.</summary>
     public class Hud : MonoBehaviour

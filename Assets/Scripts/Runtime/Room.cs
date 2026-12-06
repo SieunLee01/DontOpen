@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-namespace Gwaedam
+namespace DontOpen
 {
     public enum RoomType { Start, Normal, Treasure, Boss }
 

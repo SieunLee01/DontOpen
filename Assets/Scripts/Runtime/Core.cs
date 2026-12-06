@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Rendering.Universal;
 
-namespace Gwaedam
+namespace DontOpen
 {
     public enum Team { Player, Enemy }
 

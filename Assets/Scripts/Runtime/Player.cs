@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
-namespace Gwaedam
+namespace DontOpen
 {
     /// <summary>
     /// The ghost-chasing kid. WASD / left stick to move, arrow keys / right stick to throw talismans.

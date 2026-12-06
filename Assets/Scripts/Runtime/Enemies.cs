@@ -1,7 +1,7 @@
 using UnityEngine;
 using UnityEngine.Rendering.Universal;
 
-namespace Gwaedam
+namespace DontOpen
 {
     public enum EnemyKind { Wisp, Mulgwisin, Cheonyeo, Dalgyal, Boss }
 
