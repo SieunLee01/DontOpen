@@ -1,0 +1,221 @@
+using System.Collections.Generic;
+using UnityEngine;
+using UnityEngine.InputSystem;
+using UnityEngine.Rendering;
+using UnityEngine.Rendering.Universal;
+
+namespace Gwaedam
+{
+    public enum GameState { Title, Playing, Paused, Dead, Won }
+
+    /// <summary>
+    /// Entry point. Builds camera, mood lighting, post-processing and HUD, then runs the
+    /// title → play → death/win → restart loop. Drop this on one GameObject in an empty scene.
+    /// </summary>
+    public class GameManager : MonoBehaviour
+    {
+        static GameManager instance;
+        // Lazy lookup: survives Enter Play Mode Options that reset statics after Awake.
+        public static GameManager I => instance != null ? instance : (instance = FindAnyObjectByType<GameManager>());
+
+        public GameState State { get; private set; } = GameState.Title;
+        public Player Player { get; private set; }
+        public Hud Hud { get; private set; }
+        public Transform RunRoot { get; private set; }
+        public Dictionary<Vector2Int, Room> Rooms { get; private set; }
+        public Room Current { get; private set; }
+        public float RunTime { get; private set; }
+        public int Kills;
+
+        void Awake()
+        {
+            instance = this;
+            Application.targetFrameRate = 120;
+            SetupCamera();
+            SetupMood();
+            Hud = new GameObject("HUD").AddComponent<Hud>();
+            Hud.transform.SetParent(transform);
+        }
+
+        void Start() => ShowTitle();
+
+        void SetupCamera()
+        {
+            var cam = Camera.main;
+            if (cam == null)
+            {
+                cam = new GameObject("Main Camera").AddComponent<Camera>();
+                cam.tag = "MainCamera";
+            }
+            cam.orthographic = true;
+            cam.orthographicSize = 5.9f;
+            cam.clearFlags = CameraClearFlags.SolidColor;
+            cam.backgroundColor = new Color(0.02f, 0.015f, 0.03f);
+            cam.transform.position = new Vector3(0, 0, -10);
+            var data = cam.GetUniversalAdditionalCameraData();
+            if (data != null) data.renderPostProcessing = true;
+            if (cam.GetComponent<CameraRig>() == null) cam.gameObject.AddComponent<CameraRig>();
+        }
+
+        /// <summary>Dim blue moonlight + vignette/grain/bloom: the "horror" half of cartoon-horror.</summary>
+        void SetupMood()
+        {
+            foreach (var l in FindObjectsByType<Light2D>(FindObjectsInactive.Exclude))
+                if (l.lightType == Light2D.LightType.Global) Destroy(l.gameObject);
+
+            var global = new GameObject("Moonlight").AddComponent<Light2D>();
+            global.transform.SetParent(transform);
+            global.lightType = Light2D.LightType.Global;
+            global.color = new Color(0.55f, 0.6f, 0.9f);
+            global.intensity = 0.62f;
+
+            var profile = ScriptableObject.CreateInstance<VolumeProfile>();
+            var vignette = profile.Add<Vignette>(true);
+            vignette.intensity.Override(0.42f);
+            vignette.smoothness.Override(0.5f);
+            vignette.color.Override(new Color(0.05f, 0f, 0.05f));
+            var bloom = profile.Add<Bloom>(true);
+            bloom.intensity.Override(1.1f);
+            bloom.threshold.Override(0.85f);
+            var grain = profile.Add<FilmGrain>(true);
+            grain.intensity.Override(0.3f);
+            grain.type.Override(FilmGrainLookup.Medium1);
+            var color = profile.Add<ColorAdjustments>(true);
+            color.saturation.Override(-15f);
+            color.contrast.Override(12f);
+            var ca = profile.Add<ChromaticAberration>(true);
+            ca.intensity.Override(0.15f);
+
+            var vol = new GameObject("PostFX").AddComponent<Volume>();
+            vol.transform.SetParent(transform);
+            vol.isGlobal = true;
+            vol.priority = 10;
+            vol.sharedProfile = profile;
+        }
+
+        void Update()
+        {
+            if (State == GameState.Playing)
+            {
+                RunTime += Time.deltaTime;
+                TrackRoom();
+            }
+
+            var kb = Keyboard.current;
+            var pad = Gamepad.current;
+            bool confirm = (kb != null && (kb.enterKey.wasPressedThisFrame || kb.spaceKey.wasPressedThisFrame)) || (pad != null && pad.startButton.wasPressedThisFrame);
+            bool pause = (kb != null && kb.escapeKey.wasPressedThisFrame) || (pad != null && pad.startButton.wasPressedThisFrame);
+            bool restart = (kb != null && kb.rKey.wasPressedThisFrame) || (pad != null && pad.selectButton.wasPressedThisFrame);
+
+            switch (State)
+            {
+                case GameState.Title:
+                    if (confirm) StartRun();
+                    break;
+                case GameState.Playing:
+                    if (pause) SetPaused(true);
+                    break;
+                case GameState.Paused:
+                    if (pause) SetPaused(false);
+                    else if (restart) StartRun();
+                    break;
+                case GameState.Dead:
+                case GameState.Won:
+                    if (restart || confirm) StartRun();
+                    break;
+            }
+        }
+
+        public void StartRun()
+        {
+            Time.timeScale = 1;
+            if (RunRoot != null) Destroy(RunRoot.gameObject);
+            RunRoot = new GameObject("Run").transform;
+            Items.ResetPool();
+            Hud.ClearMap();
+            Kills = 0;
+            RunTime = 0;
+
+            Rooms = Dungeon.Generate(RunRoot);
+            Player = Player.Create(Vector2.zero, RunRoot);
+            Current = null;
+            CameraRig.I.Snap(Vector2.zero);
+            State = GameState.Playing;
+            Hud.ShowPanel(null, null);
+            Hud.SetBoss(null);
+            TrackRoom();
+            Hud.Refresh();
+            Hud.Banner("흉가에 들어섰다", "WASD 이동 · 방향키 부적 던지기 · ESC 일시정지");
+        }
+
+        void TrackRoom()
+        {
+            if (Player == null) return;
+            var cell = Room.WorldToCell(Player.transform.position);
+            if (!Rooms.TryGetValue(cell, out var room) || room == Current) return;
+            Current = room;
+            CameraRig.I.target = new Vector3(room.Center.x, room.Center.y, -10);
+            room.OnEnter(Player);
+            Hud.RefreshMap();
+        }
+
+        public Enemy NearestEnemy(Vector2 from, float maxDist)
+        {
+            if (Current == null) return null;
+            Enemy best = null;
+            float bestD = maxDist * maxDist;
+            foreach (var e in Current.GetComponentsInChildren<Enemy>())
+            {
+                float d = ((Vector2)e.transform.position - from).sqrMagnitude;
+                if (d < bestD) { bestD = d; best = e; }
+            }
+            return best;
+        }
+
+        void SetPaused(bool paused)
+        {
+            State = paused ? GameState.Paused : GameState.Playing;
+            Time.timeScale = paused ? 0 : 1;
+            if (paused) Hud.ShowPanel("일시정지", "ESC 계속하기 · R 처음부터");
+            else Hud.ShowPanel(null, null);
+        }
+
+        public void PlayerDied()
+        {
+            State = GameState.Dead;
+            Fx.Burst(Player.transform.position, new Color(1f, 0.6f, 0.3f), 30, 0.4f, 6f);
+            Player.gameObject.SetActive(false);
+            Hud.SetBoss(null);
+            Hud.ShowPanel("혼불이 꺼졌다…", $"{Stats()}\n\nR 다시 도전");
+        }
+
+        public void Win()
+        {
+            if (State != GameState.Playing) return;
+            State = GameState.Won;
+            Player.gameObject.SetActive(false);
+            Hud.ShowPanel("흉가를 정화했다!", $"{Stats()}\n\nR 다시 도전");
+        }
+
+        string Stats()
+        {
+            int visited = 0;
+            foreach (var r in Rooms.Values) if (r.visited) visited++;
+            int t = Mathf.FloorToInt(RunTime);
+            return $"시간 {t / 60:00}:{t % 60:00}   ·   방 {visited}/{Rooms.Count}   ·   아이템 {Player.items.Count}개";
+        }
+
+        void ShowTitle()
+        {
+            State = GameState.Title;
+            Hud.ShowPanel("괴담 : 귀신 쫓는 아이", "흉가에 숨어든 귀신들을 부적으로 물리쳐라\n\nENTER 또는 SPACE 로 시작", true);
+        }
+
+        /// <summary>Auto-bootstrap: pressing Play in any scene without a GameManager still runs the game.</summary>
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+        static void AutoCreate()
+        {
+            if (FindAnyObjectByType<GameManager>() == null) new GameObject("GameManager").AddComponent<GameManager>();
+        }
+    }
+}
