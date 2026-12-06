@@ -38,7 +38,7 @@
 ## 프로젝트 구성
 | 위치 | 내용 |
 |---|---|
-| `Assets/Prefabs/` | 프리팹 (Player, Talisman, EnemyBullet, Jar, ItemPickup, HealPickup, ExitPortal, `Ghosts/` 귀신 5종) |
+| `Assets/Prefabs/` | 프리팹 (Player, Talisman, EnemyBullet, Jar, ItemPickup, HealPickup, ExitPortal, `Ghosts/` 귀신 5종, `UI/TitleScreen`) |
 | `Assets/Prefabs/GameAssets` | 게임이 쓰는 프리팹·바닥·UI·아이템 아이콘 목록 (GameManager 에 연결) |
 | `Assets/Art/Sprites/` | 모든 그림 PNG (`Player`, `Ghosts`, `Room`, `UI`, `Items`) |
 | `Assets/Scenes/Game.unity` | 게임 씬 (Main Camera + GameManager) |
@@ -61,6 +61,14 @@
 | 바닥 | `Room/floor` | 가로:세로 15:9 (예 1500×900) — 어떤 크기든 방에 꽉 차게 늘어남 |
 | 아이템 아이콘 | `Items/item_0~8` | 192×192, 순서 = 팥 주머니, 엽전, 복숭아 나뭇가지, 짚신, 무당 방울, 굵은 소금, 청동 거울, 삼신 실타래, 호랑이 발톱 |
 | 체력 | `UI/soul`, `UI/soul_empty` | 128×128 |
+| 타이틀 배경 | `UI/title_background` | 1920×1080 (16:9). 화면 비율이 달라도 꽉 차게 맞춰짐 |
+| 타이틀 로고 | 새 PNG (배경 투명) | 자유 (예 1600×700). `TitleScreen` 프리팹의 **Logo** 에 넣으면 글자 제목 대신 표시 |
+
+### 타이틀 화면 꾸미기
+`Assets/Prefabs/UI/TitleScreen` 프리팹을 더블클릭해 열면 화면 구성을 눈으로 보며 바꿀 수 있습니다.
+- **Background** 의 Image → Source Image 에 배경 일러스트
+- **Logo** 의 Image → Source Image 에 로고 PNG (Preserve Aspect 켜짐). 비워 두면 게임에서는 숨겨지고 **LogoText** 글자가 보입니다
+- 위치·크기는 Rect Tool(단축키 T)로 끌어서 조절, 글자 내용·색·크기는 각 Text 컴포넌트에서 수정
 
 > 게임은 어두운 조명 아래서 보이므로 그림은 약간 밝고 채도 높게 그리는 편이 좋습니다.
 > 빠진 프리팹·그림은 메뉴 **Do Not Open → Create Missing Prefabs & Art** 로 다시 만들 수 있습니다 (기존 파일은 덮어쓰지 않음).
@@ -78,5 +86,6 @@
 | `Projectile.cs` | 부적·적 탄 |
 | `Items.cs` · `ItemPickup.cs` · `HealPickup.cs` · `ExitPortal.cs` | 아이템 정의와 획득, 회복, 출구 |
 | `Hud.cs` | 코드로 구성한 uGUI HUD, 미니맵, 보스 체력바 |
+| `TitleScreen.cs` · `UIFont.cs` | 타이틀 화면 프리팹 제어, 한글 UI 글꼴 |
 | `DebugCheats.cs` | 테스트용 치트 키 (에디터 전용) |
 | `Art.cs` | 임시 그림 생성기 (PNG 로 저장하는 데 사용, 이펙트 조각) |

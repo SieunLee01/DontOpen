@@ -25,6 +25,7 @@ MonoBehaviour:
   healPickup: {fileID: 1485255168016268590, guid: ea881f0d1ccd7194eb5771d9d5238d62, type: 3}
   exitPortal: {fileID: 8405577694776275764, guid: ddaf0280b39b83c44acf7cb4cd373cf2, type: 3}
   floor: {fileID: 21300000, guid: 548e689293688684b8c6d1db438ba747, type: 3}
+  titleScreen: {fileID: 2520436202386798235, guid: b91e2f6cab26fc043b156709af18cce2, type: 3}
   soul: {fileID: 21300000, guid: ca09cef476eb22a4683288684f92ca6c, type: 3}
   soulEmpty: {fileID: 21300000, guid: f98aa4cdfd2621d4096388f4a5283169, type: 3}
   itemIcons:

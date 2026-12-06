@@ -33,6 +33,8 @@ namespace DontOpen
         public Sprite floor;
 
         [Header("UI")]
+        [Tooltip("타이틀 화면 프리팹 (Assets/Prefabs/UI/TitleScreen)")]
+        public TitleScreen titleScreen;
         public Sprite soul;
         public Sprite soulEmpty;
 

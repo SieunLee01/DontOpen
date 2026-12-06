@@ -21,7 +21,7 @@ namespace DontOpen
 
         void Awake()
         {
-            font = Font.CreateDynamicFontFromOSFont(new[] { "Malgun Gothic", "맑은 고딕", "Apple SD Gothic Neo", "Noto Sans CJK KR", "Arial" }, 32);
+            font = UIFont.Get();
 
             var c = gameObject.AddComponent<Canvas>();
             c.renderMode = RenderMode.ScreenSpaceOverlay;

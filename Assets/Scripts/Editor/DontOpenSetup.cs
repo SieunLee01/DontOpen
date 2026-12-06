@@ -92,7 +92,7 @@ namespace DontOpen.EditorTools
 
         static bool IsComplete(GameAssets a) =>
             a != null && a.player && a.talisman && a.enemyBullet && a.wisp && a.mulgwisin && a.cheonyeo && a.dalgyal &&
-            a.dokkaebiBoss && a.jar && a.itemPickup && a.healPickup && a.exitPortal && a.floor && a.soul && a.soulEmpty &&
+            a.dokkaebiBoss && a.jar && a.itemPickup && a.healPickup && a.exitPortal && a.floor && a.soul && a.soulEmpty && a.titleScreen &&
             a.itemIcons != null && a.itemIcons.Length >= Items.All.Count && a.itemIcons.Take(Items.All.Count).All(s => s != null);
 
         // ---------------------------------------------------------------- build
@@ -103,6 +103,7 @@ namespace DontOpen.EditorTools
             foreach (var f in new[] { "Player", "Ghosts", "Room", "UI", "Items" }) EnsureFolder($"{SpriteDir}/{f}");
             EnsureFolder(PrefabDir);
             EnsureFolder(PrefabDir + "/Ghosts");
+            EnsureFolder(PrefabDir + "/UI");
 
             // 1) 임시 그림 → PNG (고해상도로)
             Art.Resolution = 4;
@@ -124,6 +125,9 @@ namespace DontOpen.EditorTools
             var icons = Items.All.Select(it => Png($"Items/item_{it.id}", Art.ItemIcon(it.id, it.color))).ToArray();
             Art.Resolution = 1;
             Art.ClearCache();
+            Sprite sTitleBg = File.Exists($"{SpriteDir}/UI/title_background.png")
+                ? Png("UI/title_background", null)
+                : Png("UI/title_background", TitleBackground());
 
             // 2) 물리 재질
             var bouncy = AssetDatabase.LoadAssetAtPath<PhysicsMaterial2D>(PrefabDir + "/Bouncy.physicsMaterial2D");
@@ -202,6 +206,8 @@ namespace DontOpen.EditorTools
                 return go;
             });
 
+            var title = Prefab<TitleScreen>("UI/TitleScreen", () => BuildTitleScreen(sTitleBg));
+
             // 4) GameAssets: 비어 있는 칸만 채운다 (사용자가 바꿔 넣은 연결은 유지)
             var a = AssetDatabase.LoadAssetAtPath<GameAssets>(AssetsPath);
             if (a == null)
@@ -222,6 +228,7 @@ namespace DontOpen.EditorTools
             if (!a.healPickup) a.healPickup = heal;
             if (!a.exitPortal) a.exitPortal = portal;
             if (!a.floor) a.floor = sFloor;
+            if (!a.titleScreen) a.titleScreen = title;
             if (!a.soul) a.soul = sSoul;
             if (!a.soulEmpty) a.soulEmpty = sSoulEmpty;
             if (a.itemIcons == null || a.itemIcons.Length < icons.Length) Array.Resize(ref a.itemIcons, icons.Length);
@@ -321,6 +328,165 @@ namespace DontOpen.EditorTools
             rb.interpolation = RigidbodyInterpolation2D.Interpolate;
             rb.collisionDetectionMode = CollisionDetectionMode2D.Continuous;
             return go;
+        }
+
+        // ---------------------------------------------------------------- title screen
+
+        /// <summary>임시 타이틀 배경 (1920x1080): 밤하늘, 보름달, 불 켜진 흉가 실루엣.</summary>
+        static Sprite TitleBackground()
+        {
+            const int W = 1920, H = 1080;
+            var tex = new Texture2D(W, H, TextureFormat.RGBA32, false);
+            var px = new Color32[W * H];
+            var rng = new System.Random(7);
+            var skyTop = new Color(0.03f, 0.03f, 0.08f);
+            var skyLow = new Color(0.16f, 0.09f, 0.2f);
+            var moonC = new Vector2(0.72f * W, 0.74f * H);
+            float moonR = 0.09f * H;
+            var silhouette = new Color(0.025f, 0.02f, 0.035f);
+            var paper = new Color(1f, 0.62f, 0.28f);
+
+            for (int y = 0; y < H; y++)
+            {
+                float v = (float)y / H;
+                for (int x = 0; x < W; x++)
+                {
+                    float u = (float)x / W;
+                    var c = Color.Lerp(skyLow, skyTop, Mathf.SmoothStep(0.2f, 1f, v));
+                    // 달 + 달무리
+                    float d = Vector2.Distance(new Vector2(x, y), moonC);
+                    c += new Color(0.5f, 0.45f, 0.6f) * Mathf.Pow(Mathf.Clamp01(1f - d / (moonR * 5f)), 3f) * 0.6f;
+                    if (d < moonR) c = Color.Lerp(new Color(0.95f, 0.92f, 0.8f), new Color(0.85f, 0.82f, 0.72f), Mathf.PerlinNoise(x * 0.02f, y * 0.02f) * 0.8f);
+                    // 산
+                    float hill = 0.3f + 0.06f * Mathf.PerlinNoise(u * 3f, 0.5f) + 0.04f * Mathf.Sin(u * 5f + 1f);
+                    if (v < hill) c = Color.Lerp(c, new Color(0.06f, 0.04f, 0.08f), 0.85f);
+                    // 땅
+                    if (v < 0.2f) c = silhouette;
+                    // 흉가: 몸체 + 휘어 올라간 기와지붕
+                    float t = (u - 0.5f) / 0.27f;
+                    if (Mathf.Abs(t) <= 1f)
+                    {
+                        float eave = 0.43f + 0.07f * Mathf.Pow(Mathf.Abs(t), 3f);
+                        float ridge = 0.43f + 0.035f + 0.11f * (1f - t * t);
+                        if (v >= eave && v <= Mathf.Max(ridge, eave + 0.02f)) c = silhouette;
+                    }
+                    if (u > 0.33f && u < 0.67f && v >= 0.2f && v < 0.44f)
+                    {
+                        c = silhouette;
+                        // 불 켜진 창호지 문 두 개 (가운데 문은 살짝 열림)
+                        bool door = (u > 0.38f && u < 0.46f) || (u > 0.54f && u < 0.62f);
+                        if (door && v > 0.24f && v < 0.39f)
+                        {
+                            bool lattice = Mathf.Repeat(u * W, 38f) < 4f || Mathf.Repeat(v * H, 38f) < 4f;
+                            float flicker = 0.75f + 0.25f * Mathf.PerlinNoise(u * 8f, v * 8f);
+                            c = lattice ? silhouette : paper * flicker;
+                        }
+                        if (u > 0.475f && u < 0.525f && v > 0.24f && v < 0.39f) c = new Color(0.4f, 0.05f, 0.06f); // 틈새로 보이는 붉은 빛
+                    }
+                    // 기둥
+                    if (v >= 0.2f && v < 0.44f && (Mathf.Abs(u - 0.33f) < 0.006f || Mathf.Abs(u - 0.67f) < 0.006f)) c = silhouette;
+                    // 문빛이 땅에 번짐
+                    if (v < 0.2f) c += paper * 0.12f * Mathf.Clamp01(1f - Mathf.Abs(u - 0.5f) / 0.2f) * Mathf.Clamp01(v / 0.2f);
+                    c.a = 1f;
+                    px[y * W + x] = c;
+                }
+            }
+            // 별
+            for (int i = 0; i < 350; i++)
+            {
+                int x = rng.Next(W), y = rng.Next((int)(0.45f * H), H);
+                if (Vector2.Distance(new Vector2(x, y), moonC) < moonR * 1.5f) continue;
+                float b = 0.3f + (float)rng.NextDouble() * 0.6f;
+                px[y * W + x] = Color.Lerp(px[y * W + x], Color.white, b);
+            }
+            tex.SetPixels32(px);
+            tex.Apply();
+            return Sprite.Create(tex, new Rect(0, 0, W, H), new Vector2(0.5f, 0.5f), 100f);
+        }
+
+        static GameObject BuildTitleScreen(Sprite bg)
+        {
+            var root = new GameObject("TitleScreen", typeof(RectTransform));
+            var canvas = root.AddComponent<Canvas>();
+            canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+            canvas.sortingOrder = 200; // HUD(100) 위
+            var scaler = root.AddComponent<UnityEngine.UI.CanvasScaler>();
+            scaler.uiScaleMode = UnityEngine.UI.CanvasScaler.ScaleMode.ScaleWithScreenSize;
+            scaler.referenceResolution = new Vector2(1920, 1080);
+            scaler.matchWidthOrHeight = 0.5f;
+            var ts = root.AddComponent<TitleScreen>();
+
+            // 배경: 화면을 꽉 채우고, 화면 비율이 달라도 그림 비율 유지 (넘치는 부분은 잘림)
+            var bgImg = UiImage("Background", root.transform, bg, Color.white);
+            Stretch(bgImg.rectTransform, Vector2.zero, Vector2.one);
+            var fit = bgImg.gameObject.AddComponent<UnityEngine.UI.AspectRatioFitter>();
+            fit.aspectMode = UnityEngine.UI.AspectRatioFitter.AspectMode.EnvelopeParent;
+            fit.aspectRatio = bg != null ? bg.rect.width / bg.rect.height : 16f / 9f;
+            ts.background = bgImg;
+
+            var shade = UiImage("Shade", root.transform, null, new Color(0f, 0f, 0f, 0.45f));
+            Stretch(shade.rectTransform, Vector2.zero, new Vector2(1f, 0.3f));
+
+            // 로고 (이미지를 넣기 전에는 흰 네모 = 로고 자리. 게임에서는 비어 있으면 숨겨짐)
+            var logo = UiImage("Logo", root.transform, null, Color.white);
+            logo.preserveAspect = true;
+            Place(logo.rectTransform, new Vector2(0.5f, 0.66f), new Vector2(900, 380));
+            ts.logo = logo;
+
+            ts.logoText = UiText("LogoText", root.transform, "열지 마!", 170, new Color(0.95f, 0.3f, 0.25f), new Vector2(0.5f, 0.66f), new Vector2(1200, 220), true);
+            UiText("Subtitle", root.transform, "D O   N O T   O P E N", 44, new Color(0.96f, 0.9f, 0.78f), new Vector2(0.5f, 0.47f), new Vector2(1200, 70), true);
+            UiText("Tagline", root.transform, "흉가에 숨어든 귀신들을 부적으로 물리쳐라", 30, new Color(0.96f, 0.9f, 0.78f, 0.8f), new Vector2(0.5f, 0.40f), new Vector2(1200, 50), true);
+            ts.pressStart = UiText("PressStart", root.transform, "ENTER 또는 SPACE 로 시작", 38, new Color(0.96f, 0.9f, 0.78f), new Vector2(0.5f, 0.12f), new Vector2(1000, 60), true);
+            return root;
+        }
+
+        static UnityEngine.UI.Image UiImage(string name, Transform parent, Sprite sprite, Color color)
+        {
+            var go = new GameObject(name, typeof(RectTransform));
+            go.transform.SetParent(parent, false);
+            var img = go.AddComponent<UnityEngine.UI.Image>();
+            img.sprite = sprite;
+            img.color = color;
+            img.raycastTarget = false;
+            return img;
+        }
+
+        static UnityEngine.UI.Text UiText(string name, Transform parent, string text, int size, Color color, Vector2 anchor, Vector2 box, bool outline)
+        {
+            var go = new GameObject(name, typeof(RectTransform));
+            go.transform.SetParent(parent, false);
+            Place((RectTransform)go.transform, anchor, box);
+            var t = go.AddComponent<UnityEngine.UI.Text>();
+            t.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf"); // 게임 시작 시 한글 글꼴로 자동 교체
+            t.text = text;
+            t.fontSize = size;
+            t.color = color;
+            t.alignment = TextAnchor.MiddleCenter;
+            t.horizontalOverflow = HorizontalWrapMode.Overflow;
+            t.verticalOverflow = VerticalWrapMode.Overflow;
+            t.raycastTarget = false;
+            if (outline)
+            {
+                var o = go.AddComponent<UnityEngine.UI.Outline>();
+                o.effectColor = new Color(0.07f, 0.05f, 0.09f);
+                o.effectDistance = new Vector2(3, -3);
+            }
+            return t;
+        }
+
+        static void Place(RectTransform rt, Vector2 anchor, Vector2 size)
+        {
+            rt.anchorMin = rt.anchorMax = anchor;
+            rt.pivot = new Vector2(0.5f, 0.5f);
+            rt.anchoredPosition = Vector2.zero;
+            rt.sizeDelta = size;
+        }
+
+        static void Stretch(RectTransform rt, Vector2 min, Vector2 max)
+        {
+            rt.anchorMin = min;
+            rt.anchorMax = max;
+            rt.offsetMin = rt.offsetMax = Vector2.zero;
         }
 
         static Light2D Light(Transform parent, string name, Color c, float radius, float intensity)

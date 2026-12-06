@@ -147,6 +147,7 @@ namespace DontOpen
             Current = null;
             CameraRig.I.Snap(Vector2.zero);
             State = GameState.Playing;
+            if (title != null) title.Show(false);
             Hud.ShowPanel(null, null);
             Hud.SetBoss(null);
             TrackRoom();
@@ -211,10 +212,20 @@ namespace DontOpen
             return $"시간 {t / 60:00}:{t % 60:00}   ·   방 {visited}/{Rooms.Count}   ·   아이템 {Player.items.Count}개";
         }
 
+        TitleScreen title;
+
         void ShowTitle()
         {
             State = GameState.Title;
-            Hud.ShowPanel("열지 마!", "D O   N O T   O P E N\n\n흉가에 숨어든 귀신들을 부적으로 물리쳐라\n\nENTER 또는 SPACE 로 시작", true);
+            var prefab = assets != null ? assets.titleScreen : null;
+            if (title == null && prefab != null) title = Instantiate(prefab);
+            if (title != null)
+            {
+                title.Show(true);
+                Hud.ShowPanel(null, null);
+            }
+            else // 프리팹이 없으면 예전 글자 타이틀
+                Hud.ShowPanel("열지 마!", "D O   N O T   O P E N\n\n흉가에 숨어든 귀신들을 부적으로 물리쳐라\n\nENTER 또는 SPACE 로 시작", true);
         }
 
         /// <summary>Auto-bootstrap: pressing Play in any scene without a GameManager still runs the game.</summary>
