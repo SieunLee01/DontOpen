@@ -212,25 +212,25 @@ namespace DontOpen
             return Mathf.Sqrt(dx * dx + dy * dy) - r;
         }
 
-        /// <summary>그림 교체 슬롯. 씬의 GameManager 에 연결된 ArtSet 을 쓴다.</summary>
-        public static ArtSet Overrides => GameManager.I != null ? GameManager.I.artSet : null;
-
         static Sprite Get(string key, Func<Sprite> make)
         {
-            // 1) 인스펙터에서 넣은 그림이 있으면 그것을 쓴다
-            if (Overrides != null)
-            {
-                var custom = Overrides.Find(key);
-                if (custom != null) return custom;
-            }
-            // 2) 없으면 코드로 그린 임시 그림
             if (!cache.TryGetValue(key, out var s) || s == null) { s = make(); cache[key] = s; }
             return s;
         }
+
+        /// <summary>
+        /// 해상도 배율. 에디터 도구가 임시 그림을 PNG 로 저장할 때 4 로 올려서 (64px → 256px) 고해상도로 뽑는다.
+        /// 그림 크기는 배율과 관계없이 항상 1칸.
+        /// </summary>
+        public static int Resolution = 1;
+
+        public static void ClearCache() => cache.Clear();
+
         /// <summary>Square sprite of size px, shape function receives coords in [-1,1]. 1 world unit wide.</summary>
         static Sprite Shape(int px, Func<float, float, Color> f)
         {
-            return Build(px, px, (ix, iy) => f((ix + 0.5f) / px * 2f - 1f, (iy + 0.5f) / px * 2f - 1f), px, FilterMode.Bilinear);
+            int n = px * Resolution;
+            return Build(n, n, (ix, iy) => f((ix + 0.5f) / n * 2f - 1f, (iy + 0.5f) / n * 2f - 1f), n, FilterMode.Bilinear);
         }
 
         static Sprite Build(int w, int h, Func<int, int, Color> f, float ppu = 4, FilterMode filter = FilterMode.Point)

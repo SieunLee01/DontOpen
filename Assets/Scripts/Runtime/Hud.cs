@@ -106,7 +106,10 @@ namespace DontOpen
             for (int i = 0; i < heartImgs.Count; i++)
             {
                 heartImgs[i].gameObject.SetActive(i < p.maxHp);
-                heartImgs[i].sprite = i < p.hp ? Art.Soul : Art.SoulEmpty;
+                var a = GameAssets.Current;
+                var full = a != null && a.soul != null ? a.soul : Art.Soul;
+                var empty = a != null && a.soulEmpty != null ? a.soulEmpty : Art.SoulEmpty;
+                heartImgs[i].sprite = i < p.hp ? full : empty;
             }
             stats.text = $"공격 {p.damage:0.0}   연사 {1f / p.fireDelay:0.0}/s\n사거리 {p.range:0.0}   속도 {p.moveSpeed:0.0}\n" +
                          (p.items.Count > 0 ? "부적함: " + string.Join(", ", p.items.ConvertAll(x => x.name)) : "");

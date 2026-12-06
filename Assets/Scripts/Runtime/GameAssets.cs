@@ -1,0 +1,54 @@
+using UnityEngine;
+
+namespace DontOpen
+{
+    /// <summary>
+    /// 게임이 생성하는 프리팹과 그림 목록 (Assets/Prefabs/GameAssets).
+    /// 코드는 여기 연결된 프리팹을 복사(Instantiate)해서 배치만 한다.
+    /// 그림·크기·충돌 범위·조명은 각 프리팹을 더블클릭해서 직접 수정하면 된다.
+    /// </summary>
+    [CreateAssetMenu(menuName = "Do Not Open/Game Assets", fileName = "GameAssets")]
+    public class GameAssets : ScriptableObject
+    {
+        public static GameAssets Current => GameManager.I != null ? GameManager.I.assets : null;
+
+        [Header("플레이어")]
+        public Player player;
+        public Projectile talisman;
+
+        [Header("귀신")]
+        public Enemy wisp;
+        public Enemy mulgwisin;
+        public Enemy cheonyeo;
+        public Enemy dalgyal;
+        public Enemy dokkaebiBoss;
+        public Projectile enemyBullet;
+
+        [Header("방 / 오브젝트")]
+        public GameObject jar;
+        public ItemPickup itemPickup;
+        public HealPickup healPickup;
+        public ExitPortal exitPortal;
+        [Tooltip("방 바닥 그림. 어떤 크기든 방(15x9칸)에 꽉 차게 늘어난다.")]
+        public Sprite floor;
+
+        [Header("UI")]
+        public Sprite soul;
+        public Sprite soulEmpty;
+
+        [Header("아이템 아이콘 (순서 = Items.cs 목록 순서)")]
+        [Tooltip("0 팥 주머니, 1 엽전 꾸러미, 2 복숭아 나뭇가지, 3 짚신, 4 무당 방울, 5 굵은 소금, 6 청동 거울, 7 삼신 실타래, 8 호랑이 발톱")]
+        public Sprite[] itemIcons = new Sprite[9];
+
+        public Enemy EnemyPrefab(EnemyKind kind) => kind switch
+        {
+            EnemyKind.Wisp => wisp,
+            EnemyKind.Mulgwisin => mulgwisin,
+            EnemyKind.Cheonyeo => cheonyeo,
+            EnemyKind.Dalgyal => dalgyal,
+            _ => dokkaebiBoss
+        };
+
+        public Sprite ItemIcon(int id) => itemIcons != null && id >= 0 && id < itemIcons.Length ? itemIcons[id] : null;
+    }
+}

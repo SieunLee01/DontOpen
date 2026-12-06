@@ -11,7 +11,15 @@ namespace DontOpen
         public string name, desc;
         public Color color;
         public Action<Player> apply;
-        public Sprite Icon => Art.ItemIcon(id, color);
+        /// <summary>GameAssets 의 Item Icons 칸 (비어 있으면 코드로 그린 임시 아이콘).</summary>
+        public Sprite Icon
+        {
+            get
+            {
+                var s = GameAssets.Current != null ? GameAssets.Current.ItemIcon(id) : null;
+                return s != null ? s : Art.ItemIcon(id, color);
+            }
+        }
     }
 
     public static class Items
@@ -39,78 +47,6 @@ namespace DontOpen
             var it = pool[UnityEngine.Random.Range(0, pool.Count)];
             pool.Remove(it);
             return it;
-        }
-    }
-
-    public class ItemPickup : MonoBehaviour
-    {
-        public ItemDef item;
-
-        public static ItemPickup Create(ItemDef item, Vector2 pos, Transform parent)
-        {
-            var root = Spawn.Sprite("Pedestal", Art.Pedestal, pos, parent, 1, 1.2f);
-            var icon = Spawn.Sprite("Item", item.Icon, pos + Vector2.up * 0.35f, root.transform, 5, 0.6f);
-            icon.AddComponent<Bob>();
-            Spawn.Light(icon.transform, item.color, 2.5f, 0.8f);
-            var col = root.AddComponent<CircleCollider2D>();
-            col.isTrigger = true;
-            col.radius = 0.5f;
-            var p = root.AddComponent<ItemPickup>();
-            p.item = item;
-            return p;
-        }
-
-        void OnTriggerEnter2D(Collider2D other)
-        {
-            var player = other.GetComponent<Player>();
-            if (player == null) return;
-            player.GiveItem(item);
-            Fx.Burst(transform.position, item.color, 16, 0.3f, 6f);
-            Destroy(gameObject);
-        }
-    }
-
-    public class HealPickup : MonoBehaviour
-    {
-        public static void Create(Vector2 pos, Transform parent)
-        {
-            var go = Spawn.Sprite("Soul", Art.Soul, pos, parent, 5, 0.6f);
-            go.AddComponent<Bob>();
-            Spawn.Light(go.transform, new Color(1f, 0.6f, 0.25f), 2f, 0.9f);
-            var c = go.AddComponent<CircleCollider2D>();
-            c.isTrigger = true;
-            c.radius = 0.5f;
-            go.AddComponent<HealPickup>();
-        }
-
-        void OnTriggerEnter2D(Collider2D other)
-        {
-            var p = other.GetComponent<Player>();
-            if (p == null || p.hp >= p.maxHp) return;
-            p.Heal(1);
-            Fx.Burst(transform.position, new Color(1f, 0.6f, 0.25f), 10, 0.25f);
-            Destroy(gameObject);
-        }
-    }
-
-    /// <summary>저승 문 – appears after the boss. Walk in to finish the run.</summary>
-    public class ExitPortal : MonoBehaviour
-    {
-        public static void Create(Vector2 pos, Transform parent)
-        {
-            var go = Spawn.Sprite("Portal", Art.Portal, pos, parent, 1, 2.2f);
-            go.AddComponent<Bob>().spin = -60f;
-            go.GetComponent<Bob>().amp = 0;
-            Spawn.Light(go.transform, new Color(0.6f, 0.3f, 1f), 3.5f, 1.2f);
-            var c = go.AddComponent<CircleCollider2D>();
-            c.isTrigger = true;
-            c.radius = 0.3f;
-            go.AddComponent<ExitPortal>();
-        }
-
-        void OnTriggerEnter2D(Collider2D other)
-        {
-            if (other.GetComponent<Player>() != null) GameManager.I.Win();
         }
     }
 }

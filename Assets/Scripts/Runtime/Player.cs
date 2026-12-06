@@ -7,6 +7,7 @@ namespace DontOpen
     /// <summary>
     /// The ghost-chasing kid. WASD / left stick to move, arrow keys / right stick to throw talismans.
     /// </summary>
+    [RequireComponent(typeof(Rigidbody2D), typeof(SpriteRenderer))]
     public class Player : MonoBehaviour
     {
         // stats (items modify these)
@@ -22,17 +23,20 @@ namespace DontOpen
         SpriteRenderer sr;
         float cooldown, invuln;
         Vector2 move;
+        Vector3 baseScale;
 
+        /// <summary>GameAssets 에 연결된 플레이어 프리팹을 복사해서 배치한다.</summary>
         public static Player Create(Vector2 pos, Transform parent)
         {
-            var go = Spawn.Sprite("Player", Art.Player, pos, parent, 10, 0.9f);
-            var p = go.AddComponent<Player>();
-            p.rb = Spawn.Body(go, 0);
-            p.sr = go.GetComponent<SpriteRenderer>();
-            var c = go.AddComponent<CircleCollider2D>();
-            c.radius = 0.38f;
-            Spawn.Light(go.transform, new Color(1f, 0.82f, 0.6f), 7.5f, 1.3f); // the lantern
-            return p;
+            return Instantiate(GameAssets.Current.player, pos, Quaternion.identity, parent);
+        }
+
+        void Awake()
+        {
+            rb = GetComponent<Rigidbody2D>();
+            sr = GetComponent<SpriteRenderer>();
+            baseScale = transform.localScale; // 프리팹에서 정한 크기
+            hp = maxHp;
         }
 
         void Update()
@@ -75,7 +79,7 @@ namespace DontOpen
 
             // squash & stretch while walking
             float t = move.sqrMagnitude > 0.01f ? Mathf.Sin(Time.time * 18f) * 0.06f : 0f;
-            transform.localScale = new Vector3(0.9f + t, 0.9f - t, 1);
+            transform.localScale = new Vector3(baseScale.x * (1f + t), baseScale.y * (1f - t), 1);
         }
 
         void FixedUpdate()

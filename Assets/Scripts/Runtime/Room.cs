@@ -34,22 +34,18 @@ namespace DontOpen
         public void Build()
         {
             transform.position = CellToWorld(cell);
-            Color floorColor = type switch
+            // 바닥: GameAssets 의 Floor 그림을 방 크기(15x9칸)에 꽉 차게 깐다
+            var floorSprite = GameAssets.Current.floor != null
+                ? GameAssets.Current.floor
+                : Art.Floor(15, 9, new Color(0.22f, 0.17f, 0.16f), 0);
+            var floorSr = Spawn.Sprite("Floor", floorSprite, Center, transform, -10).GetComponent<SpriteRenderer>();
+            Spawn.FitTo(floorSr, new Vector2(HalfX * 2, HalfY * 2));
+            floorSr.color = type switch
             {
-                RoomType.Boss => new Color(0.28f, 0.12f, 0.12f),
-                RoomType.Treasure => new Color(0.3f, 0.25f, 0.14f),
-                _ => new Color(0.22f, 0.17f, 0.16f)
+                RoomType.Boss => new Color(1f, 0.6f, 0.6f),      // 보스방은 붉게
+                RoomType.Treasure => new Color(1f, 0.95f, 0.7f), // 신당은 금빛
+                _ => Color.white
             };
-            var floor = Spawn.Sprite("Floor", Art.Floor(15, 9, floorColor, cell.GetHashCode()), Center, transform, -10);
-            var floorSr = floor.GetComponent<SpriteRenderer>();
-            Spawn.FitTo(floorSr, new Vector2(HalfX * 2, HalfY * 2)); // 바닥은 방 크기(15x9)에 꽉 차게
-            if (Art.Overrides != null && Art.Overrides.floor != null)
-                floorSr.color = type switch
-                {
-                    RoomType.Boss => new Color(1f, 0.7f, 0.7f),     // 보스방은 붉게
-                    RoomType.Treasure => new Color(1f, 0.95f, 0.75f), // 신당은 금빛
-                    _ => Color.white
-                };
 
             // walls (upper/right/lower/left), each split around a door gap if there is a neighbour
             BuildWall(0, new Vector2(0, HalfY + 0.5f), true);
@@ -104,9 +100,7 @@ namespace DontOpen
                 // keep door lanes (centre cross) free
                 float x = Random.Range(2f, 6f) * (Random.value < 0.5f ? -1 : 1);
                 float y = Random.Range(1.8f, 3.5f) * (Random.value < 0.5f ? -1 : 1);
-                var jar = Spawn.Sprite("Jar", Art.Jar, Center + new Vector2(x, y), transform, 8, 1f);
-                jar.AddComponent<CircleCollider2D>().radius = 0.4f;
-                jar.AddComponent<Solid>();
+                Instantiate(GameAssets.Current.jar, Center + new Vector2(x, y), Quaternion.identity, transform);
             }
         }
 
