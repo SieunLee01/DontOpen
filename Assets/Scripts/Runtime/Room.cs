@@ -41,6 +41,15 @@ namespace DontOpen
                 _ => new Color(0.22f, 0.17f, 0.16f)
             };
             var floor = Spawn.Sprite("Floor", Art.Floor(15, 9, floorColor, cell.GetHashCode()), Center, transform, -10);
+            var floorSr = floor.GetComponent<SpriteRenderer>();
+            Spawn.FitTo(floorSr, new Vector2(HalfX * 2, HalfY * 2)); // 바닥은 방 크기(15x9)에 꽉 차게
+            if (Art.Overrides != null && Art.Overrides.floor != null)
+                floorSr.color = type switch
+                {
+                    RoomType.Boss => new Color(1f, 0.7f, 0.7f),     // 보스방은 붉게
+                    RoomType.Treasure => new Color(1f, 0.95f, 0.75f), // 신당은 금빛
+                    _ => Color.white
+                };
 
             // walls (upper/right/lower/left), each split around a door gap if there is a neighbour
             BuildWall(0, new Vector2(0, HalfY + 0.5f), true);

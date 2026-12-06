@@ -20,7 +20,24 @@ namespace DontOpen
             var sr = go.AddComponent<SpriteRenderer>();
             sr.sprite = sprite;
             sr.sortingOrder = order;
+            // 어떤 해상도의 그림을 넣어도 긴 변이 1칸(1 unit)이 되도록 맞춘다.
+            // 오브젝트 크기(scale)는 그대로라서 충돌 범위·조명은 영향을 받지 않는다.
+            if (sprite != null)
+            {
+                Vector2 b = sprite.bounds.size;
+                float longest = Mathf.Max(b.x, b.y);
+                if (Mathf.Abs(longest - 1f) > 0.01f) FitTo(sr, b / longest);
+            }
             return go;
+        }
+
+        /// <summary>그림을 지정한 크기(월드 단위)로 늘리거나 줄여서 그린다.</summary>
+        public static void FitTo(SpriteRenderer sr, Vector2 size)
+        {
+            if (sr.sprite == null) return;
+            if ((Vector2)sr.sprite.bounds.size == size) { sr.drawMode = SpriteDrawMode.Simple; return; }
+            sr.drawMode = SpriteDrawMode.Sliced;
+            sr.size = size;
         }
 
         public static Rigidbody2D Body(GameObject go, float damping = 8f)

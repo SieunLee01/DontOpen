@@ -100,6 +100,7 @@ namespace DontOpen
             while (heartImgs.Count < p.maxHp)
             {
                 var img = Rect("Soul", hearts, Vector2.zero, Vector2.zero, new Vector2(44, 52), Vector2.zero).gameObject.AddComponent<Image>();
+                img.preserveAspect = true; // 직접 그린 아이콘 비율 유지
                 heartImgs.Add(img);
             }
             for (int i = 0; i < heartImgs.Count; i++)

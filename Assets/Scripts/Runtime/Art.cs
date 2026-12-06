@@ -212,12 +212,21 @@ namespace DontOpen
             return Mathf.Sqrt(dx * dx + dy * dy) - r;
         }
 
+        /// <summary>그림 교체 슬롯. 씬의 GameManager 에 연결된 ArtSet 을 쓴다.</summary>
+        public static ArtSet Overrides => GameManager.I != null ? GameManager.I.artSet : null;
+
         static Sprite Get(string key, Func<Sprite> make)
         {
+            // 1) 인스펙터에서 넣은 그림이 있으면 그것을 쓴다
+            if (Overrides != null)
+            {
+                var custom = Overrides.Find(key);
+                if (custom != null) return custom;
+            }
+            // 2) 없으면 코드로 그린 임시 그림
             if (!cache.TryGetValue(key, out var s) || s == null) { s = make(); cache[key] = s; }
             return s;
         }
-
         /// <summary>Square sprite of size px, shape function receives coords in [-1,1]. 1 world unit wide.</summary>
         static Sprite Shape(int px, Func<float, float, Color> f)
         {

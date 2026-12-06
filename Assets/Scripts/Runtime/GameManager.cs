@@ -27,6 +27,9 @@ namespace DontOpen
         public float RunTime { get; private set; }
         public int Kills;
 
+        [Tooltip("그림 교체 슬롯 (Assets/Art/ArtSet). 비워두면 코드로 그린 임시 그림만 쓴다.")]
+        public ArtSet artSet;
+
         void Awake()
         {
             instance = this;
