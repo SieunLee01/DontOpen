@@ -31,6 +31,10 @@ namespace DontOpen
             var prefab = GameAssets.Current.EnemyPrefab(kind);
             var e = Instantiate(prefab, pos, Quaternion.identity, room.transform);
             e.room = room;
+            // 스테이지가 올라갈수록 단단해진다
+            var stage = GameManager.I.StageDef;
+            e.maxHp *= kind == EnemyKind.Boss ? stage.bossHp : stage.enemyHp;
+            e.hp = e.maxHp;
             return e;
         }
 

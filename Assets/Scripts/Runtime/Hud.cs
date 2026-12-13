@@ -12,7 +12,7 @@ namespace DontOpen
         Text stats, bannerTitle, bannerDesc, panelTitle, panelBody;
         GameObject panel, bossBar;
         Image bossFill, coinIcon, promptIcon;
-        Text coinText, promptTitle, promptDesc, promptAction;
+        Text coinText, stageText, promptTitle, promptDesc, promptAction;
         GameObject prompt;
         CanvasGroup banner;
         float bannerTime;
@@ -52,6 +52,9 @@ namespace DontOpen
             map = Rect("Map", canvas, new Vector2(1, 1), new Vector2(-40, -40), new Vector2(260, 200), new Vector2(1, 1));
             var mapBg = map.gameObject.AddComponent<Image>();
             mapBg.color = new Color(0, 0, 0, 0.45f);
+            stageText = Label("Stage", canvas, 28, TextAnchor.UpperRight, new Vector2(1, 1), new Vector2(-40, -250), new Vector2(400, 40));
+            stageText.color = Paper;
+            Outline(stageText);
 
             // banner (item names, room events)
             var b = Rect("Banner", canvas, new Vector2(0.5f, 1), new Vector2(0, -120), new Vector2(1000, 140), new Vector2(0.5f, 1));
@@ -141,6 +144,8 @@ namespace DontOpen
             var assets = GameAssets.Current;
             coinIcon.sprite = assets != null && assets.coin != null ? assets.coin : Art.Coin;
             coinText.text = $"{p.coins}냥";
+            var gmNow = GameManager.I;
+            stageText.text = $"제{gmNow.Stage}막 {gmNow.StageDef.name}  ({gmNow.Stage}/{Stages.Count})";
             stats.text = $"공격 {p.damage:0.0}   연사 {1f / p.fireDelay:0.0}/s\n사거리 {p.range:0.0}   속도 {p.moveSpeed:0.0}\n" +
                          (p.items.Count > 0 ? "부적함: " + string.Join(", ", p.items.ConvertAll(x => x.name)) : "");
         }

@@ -34,18 +34,22 @@ namespace DontOpen
         public void Build()
         {
             transform.position = CellToWorld(cell);
-            // 바닥: GameAssets 의 Floor 그림을 방 크기(15x9칸)에 꽉 차게 깐다
-            var floorSprite = GameAssets.Current.floor != null
-                ? GameAssets.Current.floor
+            // 바닥: 스테이지 전용 바닥 그림이 있으면 그것을, 없으면 Floor 그림에 스테이지 색을 입혀 방 크기(15x9칸)에 꽉 차게 깐다
+            var assets = GameAssets.Current;
+            var stage = GameManager.I.StageDef;
+            var stageFloor = assets.StageFloor(GameManager.I.Stage);
+            var floorSprite = stageFloor != null ? stageFloor
+                : assets.floor != null ? assets.floor
                 : Art.Floor(15, 9, new Color(0.22f, 0.17f, 0.16f), 0);
             var floorSr = Spawn.Sprite("Floor", floorSprite, Center, transform, -10).GetComponent<SpriteRenderer>();
             Spawn.FitTo(floorSr, new Vector2(HalfX * 2, HalfY * 2));
-            floorSr.color = type switch
+            var tint = stageFloor != null ? Color.white : stage.floorTint;
+            floorSr.color = tint * (type switch
             {
                 RoomType.Boss => new Color(1f, 0.6f, 0.6f),      // 보스방은 붉게
                 RoomType.Treasure => new Color(1f, 0.95f, 0.7f), // 신당은 금빛
                 _ => Color.white
-            };
+            });
 
             // walls (upper/right/lower/left), each split around a door gap if there is a neighbour
             BuildWall(0, new Vector2(0, HalfY + 0.5f), true);
@@ -125,11 +129,14 @@ namespace DontOpen
             if (type == RoomType.Boss)
             {
                 AddEnemy(EnemyKind.Boss, Center + Vector2.up * 1.5f);
-                GameManager.I.Hud.Banner("도깨비 대장", "이 집의 주인이 나타났다");
+                int stageNo = GameManager.I.Stage;
+                GameManager.I.Hud.Banner("도깨비 대장", stageNo == 1 ? "이 집의 주인이 나타났다"
+                                                      : stageNo == Stages.Count ? "마지막이다. 분노한 도깨비 대장!"
+                                                      : "도깨비 대장이 다시 막아선다");
                 yield break;
             }
 
-            int count = Mathf.Clamp(2 + depth / 2 + Random.Range(0, 2), 2, 6);
+            int count = Mathf.Clamp(2 + depth / 2 + Random.Range(0, 2), 2, 6) + GameManager.I.StageDef.extraEnemies;
             for (int i = 0; i < count; i++)
             {
                 var kind = PickKind();
@@ -140,6 +147,8 @@ namespace DontOpen
         EnemyKind PickKind()
         {
             float r = Random.value;
+            int depth = this.depth + GameManager.I.StageDef.toughness; // 뒤 스테이지일수록 강한 귀신이 잦다
+            if (depth >= 5 && r < 0.15f) return Random.value < 0.5f ? EnemyKind.Cheonyeo : EnemyKind.Dalgyal;
             if (depth <= 1) return r < 0.6f ? EnemyKind.Wisp : EnemyKind.Mulgwisin;
             if (r < 0.3f) return EnemyKind.Wisp;
             if (r < 0.55f) return EnemyKind.Mulgwisin;

@@ -35,6 +35,8 @@ namespace DontOpen
         public ShopSign shopSign;
         [Tooltip("방 바닥 그림. 어떤 크기든 방(15x9칸)에 꽉 차게 늘어난다.")]
         public Sprite floor;
+        [Tooltip("스테이지별 바닥 그림 (0 사랑채, 1 안채, 2 사당). 비어 있으면 위 Floor 그림에 스테이지 색을 입혀 씀")]
+        public Sprite[] stageFloors = new Sprite[3];
 
         [Header("UI")]
         [Tooltip("타이틀 화면 프리팹 (Assets/Prefabs/UI/TitleScreen)")]
@@ -56,6 +58,9 @@ namespace DontOpen
             EnemyKind.Dalgyal => dalgyal,
             _ => dokkaebiBoss
         };
+
+        /// <summary>스테이지(1부터) 전용 바닥 그림. 없으면 null.</summary>
+        public Sprite StageFloor(int stage) => stageFloors != null && stage >= 1 && stage <= stageFloors.Length ? stageFloors[stage - 1] : null;
 
         public Sprite ItemIcon(int id) => itemIcons != null && id >= 0 && id < itemIcons.Length ? itemIcons[id] : null;
     }

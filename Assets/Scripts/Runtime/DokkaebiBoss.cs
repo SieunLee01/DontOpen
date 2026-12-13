@@ -18,8 +18,12 @@ namespace DontOpen
         Light2D glow;
         float glowBase;
 
+        /// <summary>스테이지 보너스 (1스테이지 0, 2스테이지 1, 3스테이지 2): 탄이 늘고 쉬는 시간이 줄어든다.</summary>
+        int tier;
+
         protected override void Start()
         {
+            tier = Mathf.Max(0, GameManager.I.Stage - 1);
             timer = 1.2f;
             glow = GetComponentInChildren<Light2D>();
             if (glow != null) glowBase = glow.intensity;
@@ -47,10 +51,10 @@ namespace DontOpen
                     rb.linearVelocity = Vector2.zero;
                     if (timer <= 0)
                     {
-                        Ring(Enraged ? 16 : 12, 4.5f, burstCount * 15f);
+                        Ring((Enraged ? 16 : 12) + tier * 2, 4.5f + tier * 0.4f, burstCount * 15f);
                         burstCount++;
                         timer = 0.45f;
-                        if (burstCount >= 3) ToIdle(1f);
+                        if (burstCount >= 3 + tier) ToIdle(1f);
                     }
                     break;
                 case S.Spiral:
@@ -58,7 +62,7 @@ namespace DontOpen
                     if (timer <= 0)
                     {
                         spiralAngle += 23f;
-                        Ring(Enraged ? 3 : 2, 5f, spiralAngle);
+                        Ring((Enraged ? 3 : 2) + (tier >= 2 ? 1 : 0), 5f, spiralAngle);
                         timer = 0.09f;
                         if (--burstCount <= 0) ToIdle(1f);
                     }
@@ -89,7 +93,7 @@ namespace DontOpen
             }
         }
 
-        void ToIdle(float t) { state = S.Idle; timer = (Enraged ? 0.6f : 1f) * t; }
+        void ToIdle(float t) { state = S.Idle; timer = (Enraged ? 0.6f : 1f) * (1f - tier * 0.12f) * t; }
 
         public override void Hit(float dmg, Vector2 dir)
         {

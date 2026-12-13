@@ -58,6 +58,12 @@ namespace DontOpen
                 p.AddCoins(50);
                 gm.Hud.Banner("[디버그] 엽전 +50냥", "");
             }
+            if (kb.f9Key.wasPressedThisFrame)
+            {
+                if (gm.Stage < Stages.Count) gm.GoToStage(gm.Stage + 1);
+                else gm.Hud.Banner("[디버그] 마지막 스테이지입니다", "");
+                return;
+            }
             if (kb.f8Key.wasPressedThisFrame)
             {
                 speed = speed > 1f ? 1f : 2f;
@@ -93,7 +99,7 @@ namespace DontOpen
                 "F4 방 안의 적 처치\n" +
                 "F5 신당으로 이동   F6 보스방으로 이동\n" +
                 "F7 엽전 +50냥\n" +
-                $"F8 게임 속도 ({speed:0}배)\n" +
+                $"F8 게임 속도 ({speed:0}배)   F9 다음 스테이지\n" +
                 "1~9 아이템 획득");
         }
     }

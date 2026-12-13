@@ -26,6 +26,10 @@ namespace DontOpen
         public Room Current { get; private set; }
         public float RunTime { get; private set; }
         public int Kills;
+        /// <summary>지금 스테이지 번호 (1부터)</summary>
+        public int Stage { get; private set; } = 1;
+        public StageDef StageDef => Stages.All[Mathf.Clamp(Stage - 1, 0, Stages.Count - 1)];
+        Transform level; // 지금 스테이지의 방들 (다음 스테이지로 갈 때 통째로 지움)
 
         [Tooltip("게임이 생성하는 프리팹·그림 목록 (Assets/Prefabs/GameAssets)")]
         public GameAssets assets;
@@ -143,17 +147,51 @@ namespace DontOpen
             RunTime = 0;
             jarHintShown = false;
 
-            Rooms = Dungeon.Generate(RunRoot);
             Player = Player.Create(Vector2.zero, RunRoot);
-            Current = null;
-            CameraRig.I.Snap(Vector2.zero);
             State = GameState.Playing;
             if (title != null) title.Show(false);
             Hud.ShowPanel(null, null);
+            BuildStage(1);
+            Hud.Banner("금은보화를 노리고 흉가에 숨어들었다", $"제1막 {StageDef.name} · WASD 이동 · 방향키 부적 · ESC 일시정지");
+        }
+
+        /// <summary>스테이지의 방들을 새로 만들고 플레이어를 시작방 가운데로 옮긴다. 아이템·엽전·체력은 그대로.</summary>
+        void BuildStage(int stage)
+        {
+            Stage = stage;
+            if (level != null) Destroy(level.gameObject);
+            foreach (var shot in RunRoot.GetComponentsInChildren<Projectile>()) Destroy(shot.gameObject);
+            level = new GameObject($"Stage {stage} - {StageDef.name}").transform;
+            level.SetParent(RunRoot, false);
+
+            Hud.ClearMap();
             Hud.SetBoss(null);
+            Rooms = Dungeon.Generate(level, StageDef.minRooms, StageDef.maxRooms);
+            Current = null;
+            var rb = Player.GetComponent<Rigidbody2D>();
+            rb.position = Vector2.zero;
+            rb.linearVelocity = Vector2.zero;
+            Player.transform.position = Vector3.zero;
+            CameraRig.I.Snap(Vector2.zero);
             TrackRoom();
             Hud.Refresh();
-            Hud.Banner("금은보화를 노리고 흉가에 숨어들었다", "WASD 이동 · 방향키 부적 던지기 · ESC 일시정지");
+        }
+
+        /// <summary>저승 문에 들어갔을 때: 다음 스테이지로, 마지막 스테이지면 클리어.</summary>
+        public void ExitReached()
+        {
+            if (State != GameState.Playing) return;
+            if (Stage >= Stages.Count) { Win(); return; }
+            GoToStage(Stage + 1);
+        }
+
+        /// <summary>다음 스테이지로 이동 (디버그 키에서도 사용).</summary>
+        public void GoToStage(int stage)
+        {
+            if (State != GameState.Playing || stage < 1 || stage > Stages.Count) return;
+            BuildStage(stage);
+            Fx.Shake(0.3f);
+            Hud.Banner($"제{stage}막 {StageDef.name}", StageDef.desc);
         }
 
         /// <summary>"항아리를 깰 수 있다" 안내를 이번 판에 이미 보여줬는지.</summary>
@@ -213,7 +251,7 @@ namespace DontOpen
             int visited = 0;
             foreach (var r in Rooms.Values) if (r.visited) visited++;
             int t = Mathf.FloorToInt(RunTime);
-            return $"시간 {t / 60:00}:{t % 60:00}   ·   방 {visited}/{Rooms.Count}   ·   아이템 {Player.items.Count}개   ·   엽전 {Player.coins}냥";
+            return $"제{Stage}막 {StageDef.name}   ·   시간 {t / 60:00}:{t % 60:00}   ·   방 {visited}/{Rooms.Count}   ·   아이템 {Player.items.Count}개   ·   엽전 {Player.coins}냥";
         }
 
         TitleScreen title;
