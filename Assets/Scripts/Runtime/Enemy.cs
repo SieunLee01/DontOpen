@@ -2,7 +2,7 @@ using UnityEngine;
 
 namespace DontOpen
 {
-    public enum EnemyKind { Wisp, Mulgwisin, Cheonyeo, Dalgyal, Boss }
+    public enum EnemyKind { Wisp, Mulgwisin, Cheonyeo, Dalgyal, Boss, Yagwanggwi, Eodukssini }
 
     /// <summary>
     /// 모든 귀신의 공통 부분: 체력, 등장 연출, 피격, 접촉 피해.
@@ -92,7 +92,20 @@ namespace DontOpen
         {
             if (!Active) return;
             var p = c.collider.GetComponent<Player>();
-            if (p != null) p.TakeDamage(1);
+            if (p != null) OnTouchPlayer(p);
+        }
+
+        /// <summary>플레이어와 닿아 있을 때 (기본: 혼불 1칸 피해).</summary>
+        protected virtual void OnTouchPlayer(Player p) => p.TakeDamage(1);
+
+        /// <summary>처치되지 않고 사라진다 (보상 없음). 방에서는 처치된 것으로 친다.</summary>
+        protected void Vanish(Color c)
+        {
+            if (hp <= 0) return;
+            hp = 0;
+            Fx.Burst(transform.position, c, 18, 0.3f, 4f);
+            room.OnEnemyDied(this);
+            Destroy(gameObject);
         }
 
         protected void Shoot(Vector2 dir, float speed = 5f, float life = 3f)

@@ -104,6 +104,36 @@ namespace DontOpen
             return new Color(0.98f, 0.95f, 0.86f);
         }));
 
+        // 야광귀 (night-glow thief imp): small indigo imp, glowing yellow eyes, one horn, grin
+        public static Sprite Yagwanggwi => Get("yagwanggwi", () => Shape(64, (x, y) =>
+        {
+            float body = Circle(x, y, 0, -0.12f, 0.62f);
+            float horn = Mathf.Max(Mathf.Abs(x - 0.05f) - (0.85f - y) * 0.28f, 0.4f - y);
+            float d = Mathf.Min(body, horn);
+            if (y > 0.88f) d = 1;
+            if (d > 0.08f) return Clear;
+            if (d > 0f) return Ink;
+            if (body > 0) return new Color(0.95f, 0.8f, 0.3f); // horn
+            if (Circle(x, y, -0.22f, 0.02f, 0.15f) < 0 || Circle(x, y, 0.22f, 0.02f, 0.15f) < 0)
+                return (Circle(x, y, -0.2f, 0.0f, 0.06f) < 0 || Circle(x, y, 0.24f, 0.0f, 0.06f) < 0) ? Ink : new Color(1f, 0.95f, 0.35f);
+            if (y < -0.3f && y > -0.42f && Mathf.Abs(x) < 0.3f + (y + 0.3f)) return new Color(0.95f, 0.95f, 0.9f); // grin
+            return (x < -0.2f && y > 0.1f) ? new Color(0.35f, 0.35f, 0.75f) : new Color(0.22f, 0.22f, 0.55f);
+        }));
+
+        // 어둑시니 (looming darkness): ragged dark blob with pale slit eyes
+        public static Sprite Eodukssini => Get("eodukssini", () => Shape(64, (x, y) =>
+        {
+            float a = Mathf.Atan2(y, x);
+            float rag = 0.72f + 0.08f * Mathf.Sin(a * 7f) + 0.04f * Mathf.Sin(a * 13f + 1f);
+            float d = Mathf.Sqrt(x * x + y * y) - rag;
+            if (d > 0.08f) return Clear;
+            if (d > 0f) return new Color(0.35f, 0.25f, 0.5f, 0.85f); // 흐릿한 가장자리
+            bool eye = (Mathf.Abs(y - 0.1f) < 0.05f && Mathf.Abs(Mathf.Abs(x) - 0.25f) < 0.13f);
+            if (eye) return new Color(0.9f, 0.85f, 1f);
+            float shade = Mathf.Clamp01(1f - Mathf.Sqrt(x * x + y * y) / rag);
+            return Color.Lerp(new Color(0.22f, 0.15f, 0.32f), new Color(0.08f, 0.05f, 0.12f), shade);
+        }));
+
         // 도깨비 대장 (goblin chief) boss
         public static Sprite Dokkaebi => Get("dokkaebi", () => Shape(128, (x, y) =>
         {

@@ -92,7 +92,7 @@ namespace DontOpen.EditorTools
 
         static bool IsComplete(GameAssets a) =>
             a != null && a.player && a.talisman && a.enemyBullet && a.wisp && a.mulgwisin && a.cheonyeo && a.dalgyal &&
-            a.dokkaebiBoss && a.jar && a.itemPickup && a.healPickup && a.exitPortal && a.floor && a.soul && a.soulEmpty && a.titleScreen &&
+            a.dokkaebiBoss && a.yagwanggwi && a.eodukssini && a.jar && a.itemPickup && a.healPickup && a.exitPortal && a.floor && a.soul && a.soulEmpty && a.titleScreen &&
             a.coinPickup && a.shopSign && a.coin && a.jar.GetComponent<Jar>() &&
             a.itemIcons != null && a.itemIcons.Length >= Items.All.Count && a.itemIcons.Take(Items.All.Count).All(s => s != null);
 
@@ -117,6 +117,8 @@ namespace DontOpen.EditorTools
             Sprite sDalgyal = Png("Ghosts/dalgyal", Art.Dalgyal);
             Sprite sBoss = Png("Ghosts/dokkaebi_boss", Art.Dokkaebi);
             Sprite sBullet = Png("Ghosts/enemy_bullet", Art.Bullet);
+            Sprite sYag = Png("Ghosts/yagwanggwi", Art.Yagwanggwi);
+            Sprite sEoduk = Png("Ghosts/eodukssini", Art.Eodukssini);
             Sprite sJar = Png("Room/jar", Art.Jar);
             Sprite sPedestal = Png("Room/pedestal", Art.Pedestal);
             Sprite sPortal = Png("Room/exit_portal", Art.Portal);
@@ -165,6 +167,10 @@ namespace DontOpen.EditorTools
                 go.GetComponent<Rigidbody2D>().mass = 20f;
                 Light(go.transform, "Glow", new Color(1f, 0.3f, 0.2f), 4f, 0.9f);
             });
+
+            var yag = Ghost<Yagwanggwi>("Yagwanggwi", sYag, 0.75f, 7, 0.32f,
+                go => Light(go.transform, "Glow", new Color(1f, 0.9f, 0.4f), 1.8f, 0.8f));
+            var eoduk = Ghost<Eodukssini>("Eodukssini", sEoduk, 1.0f, 16, 0.4f);
 
             var jar = Prefab<Transform>("Jar", () =>
             {
@@ -256,6 +262,8 @@ namespace DontOpen.EditorTools
             if (!a.cheonyeo) a.cheonyeo = cheonyeo;
             if (!a.dalgyal) a.dalgyal = dalgyal;
             if (!a.dokkaebiBoss) a.dokkaebiBoss = boss;
+            if (!a.yagwanggwi) a.yagwanggwi = yag;
+            if (!a.eodukssini) a.eodukssini = eoduk;
             if (!a.jar) a.jar = jar.gameObject;
             if (!a.itemPickup) a.itemPickup = itemPickup;
             if (!a.healPickup) a.healPickup = heal;

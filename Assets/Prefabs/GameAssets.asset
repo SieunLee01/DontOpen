@@ -19,6 +19,8 @@ MonoBehaviour:
   cheonyeo: {fileID: 3978088811362742687, guid: 9adb8849fc3a3f447a900f9fa25f4791, type: 3}
   dalgyal: {fileID: 7590600236626521240, guid: eb92c2a963050ea40a4677bafc3d0d85, type: 3}
   dokkaebiBoss: {fileID: 3097587763711425400, guid: 14336d143e338844ea9e96ba52e6fe3b, type: 3}
+  yagwanggwi: {fileID: 7744915892392382007, guid: 38e706d32828ea24e86a16ac646035ab, type: 3}
+  eodukssini: {fileID: 6516643421547820792, guid: a300c89d552e8ac4e80d8512b72bfbd3, type: 3}
   enemyBullet: {fileID: 292685082889612390, guid: 864acd9516301844cab50824633de406, type: 3}
   jar: {fileID: 1477683371792152877, guid: e07fb6c58433c8e4ebb2b19d9847c812, type: 3}
   itemPickup: {fileID: 9174490780146609555, guid: 88d472b5b4bbeb142b6bb4a2ee77e125, type: 3}
@@ -27,6 +29,10 @@ MonoBehaviour:
   coinPickup: {fileID: 7795320442479580702, guid: 3aa1ae20bc7844d4b90b63ed6642d4f1, type: 3}
   shopSign: {fileID: 2043235439315152073, guid: 8eec43ddf1b2a994cae4b7151cae93a0, type: 3}
   floor: {fileID: 21300000, guid: 548e689293688684b8c6d1db438ba747, type: 3}
+  stageFloors:
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
   titleScreen: {fileID: 2520436202386798235, guid: b91e2f6cab26fc043b156709af18cce2, type: 3}
   soul: {fileID: 21300000, guid: ca09cef476eb22a4683288684f92ca6c, type: 3}
   soulEmpty: {fileID: 21300000, guid: f98aa4cdfd2621d4096388f4a5283169, type: 3}

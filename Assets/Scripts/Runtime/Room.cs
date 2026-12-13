@@ -137,9 +137,11 @@ namespace DontOpen
             }
 
             int count = Mathf.Clamp(2 + depth / 2 + Random.Range(0, 2), 2, 6) + GameManager.I.StageDef.extraEnemies;
+            // 2막부터: 방마다 35% 확률로 야광귀 1마리가 섞인다
+            bool thief = GameManager.I.Stage >= 2 && Random.value < 0.35f;
             for (int i = 0; i < count; i++)
             {
-                var kind = PickKind();
+                var kind = thief && i == 0 ? EnemyKind.Yagwanggwi : PickKind();
                 AddEnemy(kind, RandomPointFar(player.transform.position, 3.5f));
             }
         }
@@ -148,6 +150,7 @@ namespace DontOpen
         {
             float r = Random.value;
             int depth = this.depth + GameManager.I.StageDef.toughness; // 뒤 스테이지일수록 강한 귀신이 잦다
+            if (GameManager.I.Stage >= 2 && Random.value < 0.12f) return EnemyKind.Eodukssini; // 2막부터
             if (depth >= 5 && r < 0.15f) return Random.value < 0.5f ? EnemyKind.Cheonyeo : EnemyKind.Dalgyal;
             if (depth <= 1) return r < 0.6f ? EnemyKind.Wisp : EnemyKind.Mulgwisin;
             if (r < 0.3f) return EnemyKind.Wisp;

@@ -22,6 +22,10 @@ namespace DontOpen
         public Enemy cheonyeo;
         public Enemy dalgyal;
         public Enemy dokkaebiBoss;
+        [Tooltip("야광귀 (2막부터, 엽전 도둑)")]
+        public Enemy yagwanggwi;
+        [Tooltip("어둑시니 (2막부터, 내버려 두면 커짐)")]
+        public Enemy eodukssini;
         public Projectile enemyBullet;
 
         [Header("방 / 오브젝트")]
@@ -56,6 +60,8 @@ namespace DontOpen
             EnemyKind.Mulgwisin => mulgwisin,
             EnemyKind.Cheonyeo => cheonyeo,
             EnemyKind.Dalgyal => dalgyal,
+            EnemyKind.Yagwanggwi => yagwanggwi,
+            EnemyKind.Eodukssini => eodukssini,
             _ => dokkaebiBoss
         };
 
