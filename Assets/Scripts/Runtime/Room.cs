@@ -191,6 +191,7 @@ namespace DontOpen
                 var b = ItemPickup.Create(Items.Draw(), right, transform);
                 a.onTaken = _ => Vanish(b);
                 b.onTaken = _ => Vanish(a);
+                a.note = b.note = "둘 중 하나만";
                 Fx.Burst(left, Color.white, 12, 0.3f);
                 Fx.Burst(right, Color.white, 12, 0.3f);
                 GameManager.I.Hud.Banner("보물 두 점", "욕심은 금물, 하나만 챙길 수 있다");
@@ -200,6 +201,7 @@ namespace DontOpen
                 var item = ItemPickup.Create(Items.Draw(), left, transform);
                 var shop = ShopSign.Create(right, transform);
                 item.onTaken = _ => Vanish(shop);
+                item.note = "대신 상인은 떠난다";
                 shop.onChosen = () => Vanish(item);
                 Fx.Burst(left, Color.white, 12, 0.3f);
                 Fx.Burst(right, new Color(0.4f, 0.5f, 1f), 12, 0.3f);

@@ -70,6 +70,8 @@ namespace DontOpen
             }
             move = Vector2.ClampMagnitude(move, 1f);
 
+            UpdateInteract(kb, pad);
+
             cooldown -= Time.deltaTime;
             if (aim != Vector2.zero && cooldown <= 0) { Fire(aim); cooldown = fireDelay; }
 
@@ -127,6 +129,47 @@ namespace DontOpen
             hp = Mathf.Min(hp, maxHp);
             GameManager.I.Hud.Banner(item.name, item.desc);
             GameManager.I.Hud.Refresh();
+        }
+
+        // ---------- 상호작용 (아이템 받침대, 상점) ----------
+
+        readonly List<Interactable> nearby = new List<Interactable>();
+        Interactable focused;
+
+        public void AddNearby(Interactable it) { if (!nearby.Contains(it)) nearby.Add(it); }
+        public void RemoveNearby(Interactable it) { nearby.Remove(it); }
+
+        /// <summary>가장 가까운 물건의 안내 창을 띄우고, ENTER / SPACE (패드 A) 로 사용한다.</summary>
+        void UpdateInteract(Keyboard kb, Gamepad pad)
+        {
+            nearby.RemoveAll(x => x == null);
+            Interactable best = null;
+            float bestD = float.MaxValue;
+            foreach (var it in nearby)
+            {
+                float d = ((Vector2)(it.transform.position - transform.position)).sqrMagnitude;
+                if (d < bestD) { bestD = d; best = it; }
+            }
+            focused = best;
+            GameManager.I.Hud.SetPrompt(focused, this);
+
+            bool use = (kb != null && (kb.enterKey.wasPressedThisFrame || kb.numpadEnterKey.wasPressedThisFrame || kb.spaceKey.wasPressedThisFrame))
+                    || (pad != null && pad.buttonSouth.wasPressedThisFrame);
+            if (use && focused != null)
+            {
+                var it = focused;
+                nearby.Remove(it);
+                it.Use(this);
+                if (it != null) AddNearby(it); // 사용 못 했으면 (엽전 부족 등) 그대로 남는다
+                GameManager.I.Hud.SetPrompt(null, this);
+            }
+        }
+
+        void OnDisable()
+        {
+            nearby.Clear();
+            var gm = GameManager.I;
+            if (gm != null && gm.Hud != null) gm.Hud.SetPrompt(null, this);
         }
 
         public void AddCoins(int amount)

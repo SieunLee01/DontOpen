@@ -11,8 +11,9 @@ namespace DontOpen
         RectTransform canvas, hearts, map;
         Text stats, bannerTitle, bannerDesc, panelTitle, panelBody;
         GameObject panel, bossBar;
-        Image bossFill, coinIcon;
-        Text coinText;
+        Image bossFill, coinIcon, promptIcon;
+        Text coinText, promptTitle, promptDesc, promptAction;
+        GameObject prompt;
         CanvasGroup banner;
         float bannerTime;
         readonly List<Image> heartImgs = new List<Image>();
@@ -78,6 +79,23 @@ namespace DontOpen
             Outline(bossName);
             bossBar = bb.gameObject;
             bossBar.SetActive(false);
+
+            // 상호작용 안내 창 (아이템·상점 앞에 섰을 때)
+            var pr = Rect("Prompt", canvas, new Vector2(0.5f, 0), new Vector2(0, 130), new Vector2(820, 150), new Vector2(0.5f, 0));
+            pr.gameObject.AddComponent<Image>().color = new Color(0.05f, 0.03f, 0.07f, 0.82f);
+            var prOutline = pr.gameObject.AddComponent<Outline>();
+            prOutline.effectColor = new Color(1f, 0.85f, 0.4f, 0.6f);
+            prOutline.effectDistance = new Vector2(2, -2);
+            promptIcon = Rect("Icon", pr, new Vector2(0, 0.5f), new Vector2(24, 0), new Vector2(104, 104), new Vector2(0, 0.5f)).gameObject.AddComponent<Image>();
+            promptIcon.preserveAspect = true;
+            promptTitle = Label("Title", pr, 38, TextAnchor.UpperLeft, new Vector2(0, 1), new Vector2(150, -14), new Vector2(640, 46));
+            promptTitle.color = Paper;
+            Outline(promptTitle);
+            promptDesc = Label("Desc", pr, 24, TextAnchor.UpperLeft, new Vector2(0, 1), new Vector2(150, -62), new Vector2(640, 34));
+            promptDesc.color = new Color(0.85f, 0.8f, 0.7f);
+            promptAction = Label("Action", pr, 26, TextAnchor.LowerLeft, new Vector2(0, 0), new Vector2(150, 14), new Vector2(640, 34));
+            prompt = pr.gameObject;
+            prompt.SetActive(false);
 
             // full-screen panel (title / pause / death / win)
             var p = Rect("Panel", canvas, Vector2.zero, Vector2.zero, Vector2.zero, Vector2.zero);
@@ -179,6 +197,25 @@ namespace DontOpen
             }
             debugText.gameObject.SetActive(!string.IsNullOrEmpty(text));
             debugText.text = text;
+        }
+
+        static readonly Color ActionOk = new Color(1f, 0.85f, 0.4f);
+        static readonly Color ActionNo = new Color(0.95f, 0.45f, 0.4f);
+
+        /// <summary>화면 아래 상호작용 안내 창. null 이면 숨김.</summary>
+        public void SetPrompt(Interactable it, Player p)
+        {
+            if (prompt == null) return;
+            bool show = it != null && p != null;
+            if (prompt.activeSelf != show) prompt.SetActive(show);
+            if (!show) return;
+            var icon = it.PromptIcon;
+            promptIcon.gameObject.SetActive(icon != null);
+            promptIcon.sprite = icon;
+            promptTitle.text = it.PromptTitle;
+            promptDesc.text = it.PromptDesc;
+            promptAction.text = it.PromptAction(p);
+            promptAction.color = it.CanUse(p) ? ActionOk : ActionNo;
         }
 
         public void Banner(string title, string desc)
