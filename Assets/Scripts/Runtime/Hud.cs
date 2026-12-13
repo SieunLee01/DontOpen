@@ -11,7 +11,8 @@ namespace DontOpen
         RectTransform canvas, hearts, map;
         Text stats, bannerTitle, bannerDesc, panelTitle, panelBody;
         GameObject panel, bossBar;
-        Image bossFill;
+        Image bossFill, coinIcon;
+        Text coinText;
         CanvasGroup banner;
         float bannerTime;
         readonly List<Image> heartImgs = new List<Image>();
@@ -36,7 +37,15 @@ namespace DontOpen
             var hl = hearts.gameObject.AddComponent<HorizontalLayoutGroup>();
             hl.spacing = 6; hl.childControlWidth = hl.childControlHeight = false; hl.childForceExpandWidth = false;
 
-            stats = Label("Stats", canvas, 24, TextAnchor.UpperLeft, new Vector2(0, 1), new Vector2(40, -110), new Vector2(500, 200));
+            // 엽전
+            coinIcon = Rect("CoinIcon", canvas, new Vector2(0, 1), new Vector2(44, -108), new Vector2(40, 40), new Vector2(0, 1)).gameObject.AddComponent<Image>();
+            coinIcon.preserveAspect = true;
+            coinText = Label("Coins", canvas, 32, TextAnchor.MiddleLeft, new Vector2(0, 1), new Vector2(94, -108), new Vector2(300, 40));
+            coinText.rectTransform.pivot = new Vector2(0, 1);
+            coinText.color = new Color(1f, 0.85f, 0.4f);
+            Outline(coinText);
+
+            stats = Label("Stats", canvas, 24, TextAnchor.UpperLeft, new Vector2(0, 1), new Vector2(40, -165), new Vector2(500, 200));
             stats.color = new Color(Paper.r, Paper.g, Paper.b, 0.75f);
 
             map = Rect("Map", canvas, new Vector2(1, 1), new Vector2(-40, -40), new Vector2(260, 200), new Vector2(1, 1));
@@ -111,6 +120,9 @@ namespace DontOpen
                 var empty = a != null && a.soulEmpty != null ? a.soulEmpty : Art.SoulEmpty;
                 heartImgs[i].sprite = i < p.hp ? full : empty;
             }
+            var assets = GameAssets.Current;
+            coinIcon.sprite = assets != null && assets.coin != null ? assets.coin : Art.Coin;
+            coinText.text = $"{p.coins}냥";
             stats.text = $"공격 {p.damage:0.0}   연사 {1f / p.fireDelay:0.0}/s\n사거리 {p.range:0.0}   속도 {p.moveSpeed:0.0}\n" +
                          (p.items.Count > 0 ? "부적함: " + string.Join(", ", p.items.ConvertAll(x => x.name)) : "");
         }

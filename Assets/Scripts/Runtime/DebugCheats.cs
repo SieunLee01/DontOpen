@@ -53,6 +53,11 @@ namespace DontOpen
             }
             if (kb.f5Key.wasPressedThisFrame) TeleportTo(gm, RoomType.Treasure, "신당");
             if (kb.f6Key.wasPressedThisFrame) TeleportTo(gm, RoomType.Boss, "보스방");
+            if (kb.f7Key.wasPressedThisFrame)
+            {
+                p.AddCoins(50);
+                gm.Hud.Banner("[디버그] 엽전 +50냥", "");
+            }
             if (kb.f8Key.wasPressedThisFrame)
             {
                 speed = speed > 1f ? 1f : 2f;
@@ -87,6 +92,7 @@ namespace DontOpen
                 $"F2 무적 ({(invincible ? "ON" : "OFF")})   F3 체력 회복\n" +
                 "F4 방 안의 적 처치\n" +
                 "F5 신당으로 이동   F6 보스방으로 이동\n" +
+                "F7 엽전 +50냥\n" +
                 $"F8 게임 속도 ({speed:0}배)\n" +
                 "1~9 아이템 획득");
         }

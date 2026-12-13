@@ -94,7 +94,7 @@ namespace DontOpen
 
         void PlaceJars()
         {
-            int n = Random.Range(0, 4);
+            int n = Random.Range(1, 4); // 방마다 1~3개
             for (int i = 0; i < n; i++)
             {
                 // keep door lanes (centre cross) free
@@ -170,8 +170,48 @@ namespace DontOpen
         {
             foreach (var e in alive.ToArray())
                 if (e != null && !(e is DokkaebiBoss)) { alive.Remove(e); Fx.Burst(e.transform.position, Color.cyan, 8); Destroy(e.gameObject); }
-            ItemPickup.Create(Items.Draw(), Center + Vector2.left * 2.5f, transform);
-            ExitPortal.Create(Center + Vector2.right * 2.5f, transform);
+            ExitPortal.Create(Center + Vector2.up * 2.5f, transform);
+            StartCoroutine(BossReward());
+        }
+
+        /// <summary>
+        /// 보스 보상: 보물이 1~2개.
+        ///  - 2개: 둘 중 하나만 가져갈 수 있다.
+        ///  - 1개: 떠돌이 상인이 함께 나타난다. 보물을 챙기거나, 상인(엽전으로 구매)을 고르거나.
+        /// </summary>
+        System.Collections.IEnumerator BossReward()
+        {
+            yield return new WaitForSeconds(0.8f);
+            var left = Center + new Vector2(-2.5f, -0.5f);
+            var right = Center + new Vector2(2.5f, -0.5f);
+
+            if (Random.value < 0.5f)
+            {
+                var a = ItemPickup.Create(Items.Draw(), left, transform);
+                var b = ItemPickup.Create(Items.Draw(), right, transform);
+                a.onTaken = _ => Vanish(b);
+                b.onTaken = _ => Vanish(a);
+                Fx.Burst(left, Color.white, 12, 0.3f);
+                Fx.Burst(right, Color.white, 12, 0.3f);
+                GameManager.I.Hud.Banner("보물 두 점", "욕심은 금물, 하나만 챙길 수 있다");
+            }
+            else
+            {
+                var item = ItemPickup.Create(Items.Draw(), left, transform);
+                var shop = ShopSign.Create(right, transform);
+                item.onTaken = _ => Vanish(shop);
+                shop.onChosen = () => Vanish(item);
+                Fx.Burst(left, Color.white, 12, 0.3f);
+                Fx.Burst(right, new Color(0.4f, 0.5f, 1f), 12, 0.3f);
+                GameManager.I.Hud.Banner("보물 한 점… 그리고 떠돌이 상인", "보물을 챙기거나, 모은 엽전으로 흥정하거나");
+            }
+        }
+
+        static void Vanish(Component c)
+        {
+            if (c == null) return;
+            Fx.Burst(c.transform.position, new Color(0.5f, 0.5f, 0.6f), 12, 0.3f, 4f);
+            Destroy(c.gameObject);
         }
 
         void Clear()
@@ -181,6 +221,12 @@ namespace DontOpen
             SetDoors(false);
             if (type == RoomType.Normal && Random.value < 0.4f) HealPickup.Create(Center, transform);
             GameManager.I.Hud.RefreshMap();
+            // 처음으로 항아리가 있는 방을 정리하면 한 번 알려준다
+            if (!GameManager.I.jarHintShown && GetComponentInChildren<Jar>() != null)
+            {
+                GameManager.I.jarHintShown = true;
+                GameManager.I.Hud.Banner("항아리가 반짝인다", "부적으로 깨서 엽전을 털자");
+            }
         }
 
         void SetDoors(bool closed)

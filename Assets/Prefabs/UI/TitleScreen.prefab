@@ -353,7 +353,7 @@ MonoBehaviour:
     m_HorizontalOverflow: 1
     m_VerticalOverflow: 1
     m_LineSpacing: 1
-  m_Text: "\uD749\uAC00\uC5D0 \uC228\uC5B4\uB4E0 \uADC0\uC2E0\uB4E4\uC744 \uBD80\uC801\uC73C\uB85C \uBB3C\uB9AC\uCCD0\uB77C"
+  m_Text: "\uADC0\uC2E0 \uB4E4\uB9B0 \uD749\uAC00\uC758 \uAE08\uC740\uBCF4\uD654\uB97C \uD138\uC5B4\uB77C"
 --- !u!114 &2864320117138541214
 MonoBehaviour:
   m_ObjectHideFlags: 0

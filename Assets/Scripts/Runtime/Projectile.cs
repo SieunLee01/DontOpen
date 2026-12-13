@@ -52,6 +52,8 @@ namespace DontOpen
 
         void OnTriggerEnter2D(Collider2D other)
         {
+            var jar = other.GetComponent<Jar>();
+            if (jar != null) { if (team == Team.Player) jar.Hit(); Pop(); return; }
             if (other.GetComponent<Solid>() != null) { Pop(); return; }
             if (team == Team.Player)
             {

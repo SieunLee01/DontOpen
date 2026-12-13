@@ -12,6 +12,7 @@ GameObject:
   - component: {fileID: 8134031031288682560}
   - component: {fileID: 3825233890132829773}
   - component: {fileID: 4298734272273208934}
+  - component: {fileID: 7960332550207934086}
   m_Layer: 0
   m_Name: Jar
   m_TagString: Untagged
@@ -142,3 +143,18 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 06ea77f148cce8c4d8f2e46a1a2018c2, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::DontOpen.Solid
+--- !u!114 &7960332550207934086
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1477683371792152877}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6ed5b7dffe1285141932d94de8752812, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::DontOpen.Jar
+  minCoins: 1
+  maxCoins: 5
+  shardColor: {r: 0.55, g: 0.32, b: 0.18, a: 1}

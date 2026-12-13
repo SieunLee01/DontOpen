@@ -93,6 +93,7 @@ namespace DontOpen.EditorTools
         static bool IsComplete(GameAssets a) =>
             a != null && a.player && a.talisman && a.enemyBullet && a.wisp && a.mulgwisin && a.cheonyeo && a.dalgyal &&
             a.dokkaebiBoss && a.jar && a.itemPickup && a.healPickup && a.exitPortal && a.floor && a.soul && a.soulEmpty && a.titleScreen &&
+            a.coinPickup && a.shopSign && a.coin && a.jar.GetComponent<Jar>() &&
             a.itemIcons != null && a.itemIcons.Length >= Items.All.Count && a.itemIcons.Take(Items.All.Count).All(s => s != null);
 
         // ---------------------------------------------------------------- build
@@ -122,6 +123,8 @@ namespace DontOpen.EditorTools
             Sprite sFloor = Png("Room/floor", Art.Floor(15, 9, new Color(0.22f, 0.17f, 0.16f), 0), FilterMode.Point);
             Sprite sSoul = Png("UI/soul", Art.Soul);
             Sprite sSoulEmpty = Png("UI/soul_empty", Art.SoulEmpty);
+            Sprite sCoin = Png("UI/coin", Art.Coin);
+            Sprite sBundle = Png("Room/shop_bundle", Art.Bundle);
             var icons = Items.All.Select(it => Png($"Items/item_{it.id}", Art.ItemIcon(it.id, it.color))).ToArray();
             Art.Resolution = 1;
             Art.ClearCache();
@@ -168,6 +171,36 @@ namespace DontOpen.EditorTools
                 var go = MakeSprite("Jar", sJar, 8, 1f);
                 go.AddComponent<CircleCollider2D>().radius = 0.4f;
                 go.AddComponent<Solid>();
+                go.AddComponent<Jar>();
+                return go;
+            });
+            // 예전에 만든 Jar 프리팹에는 Jar(깨지는 기능)가 없으므로 덧붙인다 (그림·크기 등 수정한 내용은 유지)
+            if (jar != null && jar.GetComponent<Jar>() == null)
+            {
+                string jarPath = PrefabDir + "/Jar.prefab";
+                var contents = PrefabUtility.LoadPrefabContents(jarPath);
+                contents.AddComponent<Jar>();
+                PrefabUtility.SaveAsPrefabAsset(contents, jarPath);
+                PrefabUtility.UnloadPrefabContents(contents);
+                jar = AssetDatabase.LoadAssetAtPath<GameObject>(jarPath).transform;
+            }
+            var coin = Prefab<CoinPickup>("CoinPickup", () =>
+            {
+                var go = MakeSprite("CoinPickup", sCoin, 6, 0.4f);
+                var col = go.AddComponent<CircleCollider2D>();
+                col.isTrigger = true; col.radius = 0.6f;
+                go.AddComponent<CoinPickup>();
+                Light(go.transform, "Glow", new Color(1f, 0.8f, 0.3f), 1.2f, 0.5f);
+                return go;
+            });
+            var shopSign = Prefab<ShopSign>("ShopSign", () =>
+            {
+                var go = MakeSprite("ShopSign", sBundle, 6, 1.1f);
+                go.AddComponent<Bob>();
+                var col = go.AddComponent<CircleCollider2D>();
+                col.isTrigger = true; col.radius = 0.45f;
+                go.AddComponent<ShopSign>();
+                Light(go.transform, "Glow", new Color(0.5f, 0.6f, 1f), 2.5f, 0.9f);
                 return go;
             });
             var itemPickup = Prefab<ItemPickup>("ItemPickup", () =>
@@ -229,6 +262,9 @@ namespace DontOpen.EditorTools
             if (!a.exitPortal) a.exitPortal = portal;
             if (!a.floor) a.floor = sFloor;
             if (!a.titleScreen) a.titleScreen = title;
+            if (!a.coinPickup) a.coinPickup = coin;
+            if (!a.shopSign) a.shopSign = shopSign;
+            if (!a.coin) a.coin = sCoin;
             if (!a.soul) a.soul = sSoul;
             if (!a.soulEmpty) a.soulEmpty = sSoulEmpty;
             if (a.itemIcons == null || a.itemIcons.Length < icons.Length) Array.Resize(ref a.itemIcons, icons.Length);
@@ -435,7 +471,7 @@ namespace DontOpen.EditorTools
 
             ts.logoText = UiText("LogoText", root.transform, "열지 마!", 170, new Color(0.95f, 0.3f, 0.25f), new Vector2(0.5f, 0.66f), new Vector2(1200, 220), true);
             UiText("Subtitle", root.transform, "D O   N O T   O P E N", 44, new Color(0.96f, 0.9f, 0.78f), new Vector2(0.5f, 0.47f), new Vector2(1200, 70), true);
-            UiText("Tagline", root.transform, "흉가에 숨어든 귀신들을 부적으로 물리쳐라", 30, new Color(0.96f, 0.9f, 0.78f, 0.8f), new Vector2(0.5f, 0.40f), new Vector2(1200, 50), true);
+            UiText("Tagline", root.transform, "귀신 들린 흉가의 금은보화를 털어라", 30, new Color(0.96f, 0.9f, 0.78f, 0.8f), new Vector2(0.5f, 0.40f), new Vector2(1200, 50), true);
             ts.pressStart = UiText("PressStart", root.transform, "ENTER 또는 SPACE 로 시작", 38, new Color(0.96f, 0.9f, 0.78f), new Vector2(0.5f, 0.12f), new Vector2(1000, 60), true);
             return root;
         }

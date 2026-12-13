@@ -152,6 +152,31 @@ namespace DontOpen
             return new Color(0.2f, 0.18f, 0.25f);
         }));
 
+        // 엽전 (brass coin with a square hole)
+        public static Sprite Coin => Get("coin", () => Shape(32, (x, y) =>
+        {
+            float d = Circle(x, y, 0, 0, 0.82f);
+            float hole = Mathf.Max(Mathf.Abs(x), Mathf.Abs(y)) - 0.2f;
+            if (d > 0.1f || hole < 0f) return Clear;
+            if (d > 0f || hole < 0.1f) return Ink;
+            if (Circle(x, y, 0, 0, 0.58f) > 0 && Circle(x, y, 0, 0, 0.58f) < 0.07f) return new Color(0.75f, 0.5f, 0.15f);
+            return (x < -0.1f && y > 0.1f) ? new Color(1f, 0.92f, 0.55f) : new Color(0.95f, 0.72f, 0.25f);
+        }));
+
+        // 떠돌이 상인의 보따리 (shop marker)
+        public static Sprite Bundle => Get("bundle", () => Shape(64, (x, y) =>
+        {
+            float body = Mathf.Sqrt(x * x / 0.75f + (y + 0.25f) * (y + 0.25f) / 0.42f) - 1f;
+            float knotL = Circle(x, y, -0.22f, 0.52f, 0.2f);
+            float knotR = Circle(x, y, 0.22f, 0.52f, 0.2f);
+            float d = Mathf.Min(body, Mathf.Min(knotL, knotR));
+            if (d > 0.08f) return Clear;
+            if (d > 0f) return Ink;
+            bool dot = Mathf.Repeat(x * 5f + 0.5f, 1f) < 0.25f && Mathf.Repeat(y * 5f, 1f) < 0.25f;
+            var cloth = body < 0 ? new Color(0.25f, 0.35f, 0.75f) : new Color(0.3f, 0.42f, 0.85f);
+            return dot ? new Color(0.9f, 0.85f, 0.7f) : cloth;
+        }));
+
         public static Sprite Orb => Get("orb", () => Shape(32, (x, y) =>
         {
             float d = Circle(x, y, 0, 0, 0.9f);

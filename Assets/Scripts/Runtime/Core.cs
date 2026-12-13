@@ -43,6 +43,52 @@ namespace DontOpen
             return l;
         }
 
+        /// <summary>
+        /// 게임 화면 속 글자 (가격표, "상점" 표시 등). height = 글자 높이(칸).
+        /// 부모 크기와 상관없이 같은 크기로 보이고, 어두운 그림자가 함께 그려진다.
+        /// </summary>
+        public static TextMesh Label(Transform parent, string text, Vector2 localPos, Color color, float height = 0.35f, int order = 40)
+        {
+            var root = new GameObject("Label").transform;
+            root.SetParent(parent, false);
+            root.localPosition = localPos;
+            var s = parent.lossyScale;
+            root.localScale = new Vector3(1f / Mathf.Max(0.01f, s.x), 1f / Mathf.Max(0.01f, s.y), 1f);
+
+            var shadow = MakeText(root, "Shadow", text, Art.Ink, height, order - 1);
+            shadow.transform.localPosition = new Vector3(height * 0.08f, -height * 0.08f, 0);
+            return MakeText(root, "Text", text, color, height, order);
+        }
+
+        static TextMesh MakeText(Transform parent, string name, string text, Color color, float height, int order)
+        {
+            var go = new GameObject(name);
+            go.transform.SetParent(parent, false);
+            var font = UIFont.Get();
+            var tm = go.AddComponent<TextMesh>();
+            tm.font = font;
+            tm.fontSize = 64;
+            tm.characterSize = height / 6.4f;
+            tm.anchor = TextAnchor.MiddleCenter;
+            tm.alignment = TextAlignment.Center;
+            tm.text = text;
+            tm.color = color;
+            var mr = go.GetComponent<MeshRenderer>();
+            mr.sharedMaterial = font.material;
+            mr.sortingOrder = order;
+            return tm;
+        }
+
+        /// <summary>그림자까지 함께 글자를 바꾼다.</summary>
+        public static void SetLabel(TextMesh label, string text, Color color)
+        {
+            if (label == null) return;
+            label.text = text;
+            label.color = color;
+            var shadow = label.transform.parent.Find("Shadow");
+            if (shadow != null) shadow.GetComponent<TextMesh>().text = text;
+        }
+
         /// <summary>부적/적 탄 프리팹을 복사해서 발사한다.</summary>
         public static Projectile Shot(Team team, Vector2 pos, Vector2 vel, float damage, float life, Transform parent,
             float size = 0.5f, bool pierce = false, bool homing = false)

@@ -29,6 +29,10 @@ namespace DontOpen
         public ItemPickup itemPickup;
         public HealPickup healPickup;
         public ExitPortal exitPortal;
+        [Tooltip("항아리에서 나오는 엽전")]
+        public CoinPickup coinPickup;
+        [Tooltip("보스방의 떠돌이 상인 보따리 (가격·진열 수는 프리팹에서)")]
+        public ShopSign shopSign;
         [Tooltip("방 바닥 그림. 어떤 크기든 방(15x9칸)에 꽉 차게 늘어난다.")]
         public Sprite floor;
 
@@ -37,6 +41,8 @@ namespace DontOpen
         public TitleScreen titleScreen;
         public Sprite soul;
         public Sprite soulEmpty;
+        [Tooltip("화면 왼쪽 위 엽전 아이콘")]
+        public Sprite coin;
 
         [Header("아이템 아이콘 (순서 = Items.cs 목록 순서)")]
         [Tooltip("0 팥 주머니, 1 엽전 꾸러미, 2 복숭아 나뭇가지, 3 짚신, 4 무당 방울, 5 굵은 소금, 6 청동 거울, 7 삼신 실타래, 8 호랑이 발톱")]

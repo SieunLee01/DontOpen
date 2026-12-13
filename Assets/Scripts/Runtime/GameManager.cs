@@ -141,6 +141,7 @@ namespace DontOpen
             Hud.ClearMap();
             Kills = 0;
             RunTime = 0;
+            jarHintShown = false;
 
             Rooms = Dungeon.Generate(RunRoot);
             Player = Player.Create(Vector2.zero, RunRoot);
@@ -152,8 +153,11 @@ namespace DontOpen
             Hud.SetBoss(null);
             TrackRoom();
             Hud.Refresh();
-            Hud.Banner("흉가에 들어섰다", "WASD 이동 · 방향키 부적 던지기 · ESC 일시정지");
+            Hud.Banner("금은보화를 노리고 흉가에 숨어들었다", "WASD 이동 · 방향키 부적 던지기 · ESC 일시정지");
         }
+
+        /// <summary>"항아리를 깰 수 있다" 안내를 이번 판에 이미 보여줬는지.</summary>
+        [System.NonSerialized] public bool jarHintShown;
 
         void TrackRoom()
         {
@@ -201,7 +205,7 @@ namespace DontOpen
             if (State != GameState.Playing) return;
             State = GameState.Won;
             Player.gameObject.SetActive(false);
-            Hud.ShowPanel("흉가를 정화했다!", $"{Stats()}\n\nR 다시 도전");
+            Hud.ShowPanel("흉가를 털었다!", $"{Stats()}\n\nR 다시 도전");
         }
 
         string Stats()
@@ -209,7 +213,7 @@ namespace DontOpen
             int visited = 0;
             foreach (var r in Rooms.Values) if (r.visited) visited++;
             int t = Mathf.FloorToInt(RunTime);
-            return $"시간 {t / 60:00}:{t % 60:00}   ·   방 {visited}/{Rooms.Count}   ·   아이템 {Player.items.Count}개";
+            return $"시간 {t / 60:00}:{t % 60:00}   ·   방 {visited}/{Rooms.Count}   ·   아이템 {Player.items.Count}개   ·   엽전 {Player.coins}냥";
         }
 
         TitleScreen title;
@@ -225,7 +229,7 @@ namespace DontOpen
                 Hud.ShowPanel(null, null);
             }
             else // 프리팹이 없으면 예전 글자 타이틀
-                Hud.ShowPanel("열지 마!", "D O   N O T   O P E N\n\n흉가에 숨어든 귀신들을 부적으로 물리쳐라\n\nENTER 또는 SPACE 로 시작", true);
+                Hud.ShowPanel("열지 마!", "D O   N O T   O P E N\n\n귀신 들린 흉가의 금은보화를 털어라\n\nENTER 또는 SPACE 로 시작", true);
         }
 
         /// <summary>Auto-bootstrap: pressing Play in any scene without a GameManager still runs the game.</summary>

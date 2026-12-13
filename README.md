@@ -1,7 +1,8 @@
 # 열지 마! (Do Not Open)
 
 한국 민속 괴담을 카툰 호러 스타일로 풀어낸 탑뷰 로그라이크 슈터 프로토타입입니다.
-흉가에 숨어든 귀신들을 부적으로 물리치고, 도깨비 대장을 쓰러뜨린 뒤 저승 문으로 탈출하세요.
+주인공은 금은보화를 노리고 귀신 들린 흉가에 숨어든 도적. 전우치처럼 부적으로 방마다 귀신을 물리치고,
+항아리를 깨서 엽전을 털고, 도깨비 대장을 쓰러뜨린 뒤 보물을 챙겨 저승 문으로 빠져나가세요.
 
 ## 실행
 - Unity **6000.6.3f1** (URP 2D)
@@ -25,12 +26,15 @@
 | F3 | 체력 가득 회복 |
 | F4 | 현재 방의 적 모두 처치 |
 | F5 / F6 | 신당 / 보스방으로 순간이동 |
+| F7 | 엽전 +50냥 |
 | F8 | 게임 속도 1배 ↔ 2배 |
 | 1~9 | 아이템 바로 획득 (Items.cs 순서) |
 
 ## 특징
 - **절차적 던전 생성** – 판마다 9~12개 방, 가장 먼 막다른 방에 보스, 다른 막다른 방에 신당(아이템방)
 - **귀신 4종 + 보스** – 도깨비불(추적), 물귀신(돌진), 처녀귀신(순간이동·탄막), 달걀귀신(반사 이동), 도깨비 대장(패턴형 보스, 2페이즈)
+- **항아리와 엽전** – 방의 귀신을 모두 물리치면 항아리가 반짝이며 깰 수 있게 되고, 깨면 엽전 1~5냥이 나옴
+- **보스 보상** – 보물 1~2개. 2개면 하나만 선택, 1개면 떠돌이 상인(보따리)과 둘 중 하나 선택 → 상인은 물건 3개를 15냥씩 판매 (여러 개 구매 가능)
 - **민속 아이템 9종** – 팥 주머니, 엽전, 복숭아 나뭇가지, 짚신, 무당 방울, 굵은 소금, 청동 거울, 삼신 실타래, 호랑이 발톱
 - **분위기 연출** – 2D 라이트(달빛 + 등불), 비네트·필름 그레인·블룸 후처리, 화면 흔들림, 피격 플래시
 - **프리팹 기반 구조** – 플레이어·귀신·탄환·아이템·장애물이 모두 프리팹. 코드는 `GameAssets` 에 연결된 프리팹을 배치만 하므로 그림·크기·충돌·조명을 에디터에서 직접 수정
@@ -38,7 +42,7 @@
 ## 프로젝트 구성
 | 위치 | 내용 |
 |---|---|
-| `Assets/Prefabs/` | 프리팹 (Player, Talisman, EnemyBullet, Jar, ItemPickup, HealPickup, ExitPortal, `Ghosts/` 귀신 5종, `UI/TitleScreen`) |
+| `Assets/Prefabs/` | 프리팹 (Player, Talisman, EnemyBullet, Jar, ItemPickup, HealPickup, ExitPortal, CoinPickup, ShopSign, `Ghosts/` 귀신 5종, `UI/TitleScreen`) |
 | `Assets/Prefabs/GameAssets` | 게임이 쓰는 프리팹·바닥·UI·아이템 아이콘 목록 (GameManager 에 연결) |
 | `Assets/Art/Sprites/` | 모든 그림 PNG (`Player`, `Ghosts`, `Room`, `UI`, `Items`) |
 | `Assets/Scenes/Game.unity` | 게임 씬 (Main Camera + GameManager) |
@@ -61,6 +65,8 @@
 | 바닥 | `Room/floor` | 가로:세로 15:9 (예 1500×900) — 어떤 크기든 방에 꽉 차게 늘어남 |
 | 아이템 아이콘 | `Items/item_0~8` | 192×192, 순서 = 팥 주머니, 엽전, 복숭아 나뭇가지, 짚신, 무당 방울, 굵은 소금, 청동 거울, 삼신 실타래, 호랑이 발톱 |
 | 체력 | `UI/soul`, `UI/soul_empty` | 128×128 |
+| 엽전 | `UI/coin` | 128×128 (바닥의 엽전과 화면 왼쪽 위 아이콘에 함께 쓰임) |
+| 상인 보따리 | `Room/shop_bundle` | 256×256 |
 | 타이틀 배경 | `UI/title_background` | 1920×1080 (16:9). 화면 비율이 달라도 꽉 차게 맞춰짐 |
 | 타이틀 로고 | 새 PNG (배경 투명) | 자유 (예 1600×700). `TitleScreen` 프리팹의 **Logo** 에 넣으면 글자 제목 대신 표시 |
 
@@ -84,7 +90,8 @@
 | `Enemy.cs` | 귀신 공통 (체력, 등장 연출, 피격, 접촉 피해) |
 | `Wisp` · `Mulgwisin` · `Cheonyeo` · `Dalgyal` · `DokkaebiBoss` | 귀신별 AI (상태 머신), 보스 패턴 |
 | `Projectile.cs` | 부적·적 탄 |
-| `Items.cs` · `ItemPickup.cs` · `HealPickup.cs` · `ExitPortal.cs` | 아이템 정의와 획득, 회복, 출구 |
+| `Items.cs` · `ItemPickup.cs` · `HealPickup.cs` · `ExitPortal.cs` | 아이템 정의와 획득(상점 가격 포함), 회복, 출구 |
+| `Jar.cs` · `CoinPickup.cs` · `ShopSign.cs` | 깨지는 항아리, 엽전, 떠돌이 상인 |
 | `Hud.cs` | 코드로 구성한 uGUI HUD, 미니맵, 보스 체력바 |
 | `TitleScreen.cs` · `UIFont.cs` | 타이틀 화면 프리팹 제어, 한글 UI 글꼴 |
 | `DebugCheats.cs` | 테스트용 치트 키 (에디터 전용) |

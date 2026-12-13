@@ -5,7 +5,8 @@ using UnityEngine.InputSystem;
 namespace DontOpen
 {
     /// <summary>
-    /// The ghost-chasing kid. WASD / left stick to move, arrow keys / right stick to throw talismans.
+    /// 금은보화를 노리고 흉가에 숨어든 도적. 부적술로 귀신을 쫓는다.
+    /// WASD / 왼쪽 스틱 이동, 방향키 / 오른쪽 스틱 부적 던지기.
     /// </summary>
     [RequireComponent(typeof(Rigidbody2D), typeof(SpriteRenderer))]
     public class Player : MonoBehaviour
@@ -17,6 +18,8 @@ namespace DontOpen
         public bool pierce, homing;
         [Tooltip("테스트용 무적 (디버그 F2)")]
         public bool invincible;
+        [Tooltip("가진 엽전 (냥)")]
+        public int coins;
         public readonly List<ItemDef> items = new List<ItemDef>();
 
         Rigidbody2D rb;
@@ -123,6 +126,12 @@ namespace DontOpen
             item.apply(this);
             hp = Mathf.Min(hp, maxHp);
             GameManager.I.Hud.Banner(item.name, item.desc);
+            GameManager.I.Hud.Refresh();
+        }
+
+        public void AddCoins(int amount)
+        {
+            coins = Mathf.Max(0, coins + amount);
             GameManager.I.Hud.Refresh();
         }
 
